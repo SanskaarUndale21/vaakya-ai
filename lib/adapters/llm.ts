@@ -4,8 +4,8 @@ import { z } from "zod";
 import type { Intent } from "@/lib/intents";
 import type { LlmProvider } from "./config";
 
-/** Model named in the spec. Kept in one place so it is easy to change. */
-export const LLM_MODEL = process.env.LLM_MODEL ?? "";
+/** Model id comes from the environment (see DECISIONS.md, Naming). */
+const llmModel = () => process.env.LLM_MODEL ?? "";
 const JUDGE_TIMEOUT_MS = 3000;
 
 export type JudgeInput = {
@@ -51,7 +51,7 @@ export class AnthropicLLM implements LanguageModel {
   private async json<T>(prompt: string, schema: z.ZodType<T>, jsonSchema: Record<string, unknown>): Promise<T | null> {
     try {
       const res = await this.client.beta.messages.create({
-        model: LLM_MODEL,
+        model: llmModel(),
         max_tokens: 256,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",

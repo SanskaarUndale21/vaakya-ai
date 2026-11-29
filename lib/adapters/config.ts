@@ -33,9 +33,9 @@ export function providerConfig() {
     tts = "browser";
     notices.push("ELEVENLABS_API_KEY missing: using browser voice.");
   }
-  if (llm === "anthropic" && !process.env.ANTHROPIC_API_KEY) {
+  if (llm === "anthropic" && (!process.env.ANTHROPIC_API_KEY || !process.env.LLM_MODEL)) {
     llm = "mock";
-    notices.push("ANTHROPIC_API_KEY missing: rules-only scoring.");
+    notices.push("ANTHROPIC_API_KEY or LLM_MODEL missing: rules-only scoring.");
   }
 
   if (mode === "mock") {
