@@ -68,6 +68,16 @@ export function pickLang<T>(map: PerLang<T> | undefined, lang: Lang): T | undefi
   return map[lang] ?? map.hi ?? map.en ?? Object.values(map)[0];
 }
 
+/** Like pickLang but also says which language was used (needed to pick the TTS voice). */
+export function pickLangEntry<T>(map: PerLang<T> | undefined, lang: Lang): [T, Lang] | undefined {
+  if (!map) return undefined;
+  for (const l of [lang, "hi", "en", ...LANGS] as Lang[]) {
+    const v = map[l];
+    if (v !== undefined) return [v, l];
+  }
+  return undefined;
+}
+
 export function parseLangs(json: string): Lang[] {
   try {
     const arr: unknown = JSON.parse(json);
