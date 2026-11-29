@@ -111,3 +111,8 @@ The engine is UI-free. The call screen only executes its actions (`speak`, `show
 - Native-speaker review of every translation and script line (all items carry `needsNativeReview`).
 
 See `DECISIONS.md` for choices made along the way and `PRIVACY.md` for data handling.
+
+## Submission files
+
+- Pitch deck: [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf) (source: `docs/pitch-deck.html`)
+- Demo video script: [`docs/demo-video-script.md`](docs/demo-video-script.md)

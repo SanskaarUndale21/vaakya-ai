@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vaakya.ai pitch deck</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  :root { --teal: #1f5f5b; --ink: #1d2a2a; --muted: #5b6b6a; --bg: #fbf8f2; --accent: #e8f1ef; --red: #b42318; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: #ddd; }
+  .slide { width: 13.333in; height: 7.5in; padding: 0.5in 0.8in 0.85in; background: var(--bg); page-break-after: always; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { color: var(--teal); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 15pt; margin: 0 0 8px; }
+  h1 { font-size: 40pt; margin: 0 0 18px; line-height: 1.1; }
+  h2 { font-size: 28pt; margin: 0 0 18px; line-height: 1.15; }
+  h3 { font-size: 17pt; margin: 0 0 6px; color: var(--teal); }
+  p, li { font-size: 17pt; line-height: 1.42; margin: 0 0 10px; }
+  ul { margin: 0; padding-left: 1.1em; }
+  .grid { display: grid; gap: 22px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card { background: #fff; border: 1px solid #e3ddd2; border-radius: 16px; padding: 18px 20px; }
+  .card p, .card li { font-size: 13.5pt; }
+  .card .big, .big { font-size: 40pt; font-weight: 700; color: var(--teal); margin: 0; }
+  .foot { position: absolute; bottom: 0.35in; left: 0.8in; right: 0.8in; display: flex; justify-content: space-between; color: var(--muted); font-size: 11pt; }
+  .muted { color: var(--muted); }
+  .title { justify-content: center; background: var(--teal); color: #fff; }
+  .title h1 { font-size: 64pt; color: #fff; }
+  .title p { font-size: 22pt; color: #dfeeea; max-width: 9.5in; }
+  .flow { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; }
+  .flow .step { flex: 1; background: #fff; border: 1px solid #e3ddd2; border-radius: 14px; padding: 12px; }
+  .flow .step b { display: block; color: var(--teal); font-size: 14pt; margin-bottom: 4px; }
+  .flow .step span { font-size: 12.5pt; line-height: 1.35; display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5pt; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e3ddd2; vertical-align: top; }
+  th { color: var(--teal); font-size: 13pt; }
+  .tag { display: inline-block; background: var(--accent); color: var(--teal); border-radius: 999px; padding: 2px 10px; font-size: 12pt; font-weight: 600; margin-right: 6px; }
+  .red { color: var(--red); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="slide title">
+  <p class="kicker" style="color:#bfe0da">Healthcare track · Build voice-first tools for India</p>
+  <h1>Vaakya.ai</h1>
+  <p>Daily speech-therapy practice for stroke survivors with aphasia, by voice, in their own mixed Indian language. The therapist prescribes, a warm voice coach runs the practice like a phone call, and the therapist reviews every attempt.</p>
+  <p style="font-size:16pt;margin-top:30px">Working prototype: web dashboard + patient call screen + Flutter phone app · github.com/SanskaarUndale21/vaakya-ai</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h2>Recovery from aphasia needs daily practice. Most Indian patients get one session a week, at best.</h2>
+  <div class="grid g2">
+    <div>
+      <ul>
+        <li>After a stroke, many people lose part of their ability to speak (aphasia). Gains come from frequent, repeated practice.</li>
+        <li>In smaller cities and villages in Karnataka and Maharashtra, a speech therapist is far away and expensive. Weekly visits are the norm; daily practice rarely happens.</li>
+        <li>Patients are mostly 50 to 80 years old. Many cannot read and struggle with touchscreens. A son, daughter or spouse helps.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Why existing apps fail them</h3>
+      <ul>
+        <li>Mostly English-only.</li>
+        <li>Need a screen, reading and tapping.</li>
+        <li>Do not understand code-mixed speech, like Kannada + Hindi + English in one sentence.</li>
+        <li>Cut people off when they pause mid-word, which aphasia patients do all the time.</li>
+        <li>Give no record to the therapist.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Vaakya.ai</span><span>Problem</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">The solution</p>
+  <h2>A voice practice coach that follows the therapist's plan, in the patient's language</h2>
+  <div class="grid g3">
+    <div class="card"><h3>For the patient</h3><p>A 10-minute "call" every day: greeting, warm-up, picture naming, repetition and sentence completion. The coach speaks slowly (0.85x), waits 2.5 seconds of silence before deciding an answer is finished, and gives step-by-step hints: meaning, then first sound, then "say it with me". It always encourages and never says "wrong".</p></div>
+    <div class="card"><h3>For the therapist</h3><p>Create patients, set the practice plan, and review every attempt: what the coach said, the transcript, the score, which hint was needed, and the recording. Override any score. Weekly reports with trends and the hardest words, ready to print.</p></div>
+    <div class="card"><h3>For safety</h3><p>Emergency words (fall, chest pain, fainting) stop the practice at once, say "call 108" in the patient's language and in Hindi, and raise a red alert on the dashboard. Medical questions get a fixed "ask your doctor" reply and a flag. Fatigue is checked.</p></div>
+  </div>
+  <p style="margin-top:16px;font-size:15pt">Understands code-mixed answers: a Kannada-speaking patient who says the Hindi word "tawa" for a griddle is marked correct, because Hindi is one of his languages. Native script, misspellings and transliteration are all handled.</p>
+  <div class="foot"><span>Vaakya.ai</span><span>Solution</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">How one practice call works</p>
+  <h2>Deterministic, therapist-scripted, measurable</h2>
+  <div class="flow">
+    <div class="step"><b>1. Greeting</b><span>"Namaskara Ramesh avare! Naanu Vaakya. Hattu nimisha abhyasa maadona?"</span></div>
+    <div class="step"><b>2. Warm-up</b><span>Greeting reply and counting. Always praised.</span></div>
+    <div class="step"><b>3. Naming</b><span>Big picture of a tawa. "Idu yenu?" Patient answers in any known language.</span></div>
+    <div class="step"><b>4. Hints</b><span>Partial or silent: meaning cue, then first sound "kaa…", then "say it with me".</span></div>
+    <div class="step"><b>5. Repetition and completion</b><span>"Chai garam hai." "Chai mein hum daalte hain…"</span></div>
+    <div class="step"><b>6. Closing</b><span>"You named 7 things today. Better than yesterday! See you at 10."</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card"><h3>Scoring</h3><p>Rules first: transliteration of Devanagari and Kannada, phonetic folding of Indian spelling variants, fuzzy matching over 1 to 3 word windows, related words count as partial. An LLM is asked only when a long description cannot be decided, with a 3 second timeout and the rules verdict as fallback.</p></div>
+    <div class="card"><h3>Guardrails</h3><p>Every spoken line comes from a template file. The LLM never writes what the patient hears. The coach never diagnoses, never discusses medicines and never changes the plan. 103 automated tests cover matching, intents and the session state machine.</p></div>
+  </div>
+  <div class="foot"><span>Vaakya.ai</span><span>Product</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Who it is for</p>
+  <h2>Stroke survivors with aphasia, their caregivers, and the speech therapists who treat them</h2>
+  <div class="grid g3">
+    <div class="card"><p class="big">1.5 to 1.8 M</p><p>Commonly cited estimate of new strokes in India each year (published epidemiology estimates; to be confirmed with current data).</p></div>
+    <div class="card"><p class="big">~1 in 3</p><p>Share of stroke survivors who have aphasia in published studies (range roughly 20 to 40 percent).</p></div>
+    <div class="card"><p class="big">Hundreds of thousands</p><p>New people each year in India who would benefit from daily speech practice, most outside big cities and outside English.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:20px">
+    <div><h3>Patients</h3><p>Aged 50 to 80, Kannada, Hindi, Marathi and English speakers to start. Many cannot read. They only need to listen and speak.</p></div>
+    <div><h3>Caregivers</h3><p>Start the call, hold the phone. Gently asked not to answer for the patient (detected and flagged).</p></div>
+    <div><h3>Therapists and clinics</h3><p>Speech-language pathologists and neuro-rehab centres who want their patients to practise between visits, with proof of what happened.</p></div>
+  </div>
+  <div class="foot"><span>Vaakya.ai</span><span>Users and market</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">What it depends on</p>
+  <h2>Every outside service sits behind an adapter with a working fallback</h2>
+  <table>
+    <tr><th>Need</th><th>Service we use</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>Speech to text (Indian languages, code-mixed)</td><td>Sarvam AI speech-to-text (saaras, code-mix mode); OpenAI Whisper as the alternative</td><td>Switch provider by one setting. After two failures in a call, the app switches that call to on-device / browser recognition and shows a notice. Long term: self-hosted open models.</td></tr>
+    <tr><td>Text to speech</td><td>Sarvam AI (bulbul) or ElevenLabs; phone or browser voice in demo mode</td><td>Spoken lines are fixed templates, so audio is cached on disk and generated once. Falls back silently to the device's own voice.</td></tr>
+    <tr><td>Judging unclear answers</td><td>An LLM (Anthropic API), only for rare undecided answers</td><td>Optional. Without it, the deterministic rules score everything. Cost per session is a few short calls at most.</td></tr>
+    <tr><td>Voice activity detection</td><td>Silero VAD running in the browser, files served by us</td><td>Falls back to our own energy-threshold detector. No cloud needed.</td></tr>
+    <tr><td>Hosting and data</td><td>One Docker container, SQLite database, recordings on our own disk</td><td>No paid database needed. Moves to managed Postgres later with a one-line Prisma change.</td></tr>
+  </table>
+  <p style="margin-top:10px;font-size:14pt">The whole product runs with no API keys in demo mode, so a provider outage never stops the therapist dashboard or the safety features.</p>
+  <div class="foot"><span>Vaakya.ai</span><span>Dependencies and risk</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Launch plan</p>
+  <h2>Go through therapists: they prescribe, families follow</h2>
+  <div class="grid g2">
+    <div>
+      <h3>First users (months 0 to 3)</h3>
+      <ul>
+        <li>Pilot with 3 to 5 speech therapists and neuro-rehab clinics in Belagavi, Hubballi and Pune, 10 to 20 patients each, free.</li>
+        <li>A native-speaker therapist reviews every word list and script line before real use.</li>
+        <li>Caregivers onboarded at the clinic in 5 minutes: install the app, test one call together.</li>
+        <li>Measure: practice days per week, accuracy trend, therapist time saved, caregiver feedback.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Growth (months 3 to 12)</h3>
+      <ul>
+        <li>Monthly subscription per patient, paid by the family or bundled into a hospital's post-stroke package; free tier for low-income patients through hospital or CSR partners.</li>
+        <li>Real phone calls at the patient's daily call time, so feature-phone users can join (the engine is already built for this).</li>
+        <li>Add Tamil, Telugu, Bengali and Gujarati with partner therapists.</li>
+        <li>Spread through therapist associations, neurologists' referral networks and stroke support groups.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Vaakya.ai</span><span>Go to market</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">What is built today</p>
+  <h2>A working prototype you can start with one command</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Therapist dashboard</h3><ul><li>Patients, languages, today's status, 7-day trend</li><li>Plan editor with item picker</li><li>Session review with transcripts, recordings, score overrides</li><li>Printable weekly report</li><li>Red safety banner until resolved</li></ul></div>
+    <div class="card"><h3>Patient call</h3><ul><li>Web call screen and a Flutter phone app</li><li>Kannada, Hindi, Marathi, English</li><li>50 seeded practice items</li><li>Demo controls to show every path without a microphone</li><li>Live mode with Sarvam, Whisper, ElevenLabs</li></ul></div>
+    <div class="card"><h3>Engineering</h3><ul><li>Pure, tested session state machine</li><li>103 unit tests plus an end-to-end script</li><li>docker compose up, no keys, no .env</li><li>Privacy: random file names, owner-only audio, one-click delete of all patient data</li></ul></div>
+  </div>
+  <p style="margin-top:18px"><span class="tag">Next at the finale</span> real phone-line calls, native-speaker reviewed content, caregiver links without therapist login, and a pilot with partner clinics.</p>
+  <p class="muted" style="font-size:13pt">Not a medical device. Vaakya.ai supports therapist-prescribed practice; it does not diagnose or treat.</p>
+  <div class="foot"><span>Vaakya.ai</span><span>Status and next steps</span></div>
+</section>
+
+</body>
+</html>
