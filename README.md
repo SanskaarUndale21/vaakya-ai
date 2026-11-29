@@ -6,7 +6,15 @@ A speech therapist prescribes the practice, a warm and slow voice coach runs it 
 
 The coach never diagnoses, never talks about medicines and never changes the plan. Every spoken line comes from a template; the LLM only helps score undecided answers.
 
-## Quick start (mock mode, no API keys)
+## Quick start with Docker (one command, no keys)
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000 and log in with `demo@vaakya.ai` / `vaakya123`. The database is created and seeded on first start and kept in a Docker volume. No `.env` and no API keys are needed; everything runs in mock mode with demo controls.
+
+## Quick start without Docker
 
 Needs Node 20.9+ and pnpm.
 
@@ -50,6 +58,10 @@ Keys are used only in server route handlers. A provider without its key falls ba
 | `pnpm db:reset` | drop and recreate the database |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier |
 
+## Phone app
+
+A Flutter app for the caregiver's phone lives in [`mobile/`](mobile/README.md). It runs the same practice call against this backend: the server runs the session engine and the phone only plays audio, shows the picture and records answers.
+
 ## Two-minute demo script
 
 1. **Log in**, land on the dashboard. Open **Ramesh Patil**: accuracy rises over 7 days, one missed day, and an open **medical question** flag ("Should he take his BP tablet?"). The therapist sees everything.
@@ -78,6 +90,7 @@ lib/
   adapters/              STT, TTS, LLM behind interfaces, with mock fallbacks
   transport/             CallTransport interface + TelephonyTransport stub
   client/                browser voice playback, VAD + recorder
+mobile/                  Flutter phone app (caregiver call screen)
 prisma/                  schema, migrations, seed (30 naming + 4 warm-up + 8 repetition + 8 completion items)
 tests/                   Vitest suites
 ```
