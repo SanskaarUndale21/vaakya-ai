@@ -147,7 +147,7 @@ async function fakeSession(opts: {
             create: {
               hintLevel: hint, aiSaid: "That is a question for your doctor. I have noted it for your therapist.",
               transcriptRaw: opts.medicalQuestion, transcriptNorm: opts.medicalQuestion.toLowerCase(),
-              sttConfidence: 0.84, verdict: "unclear", judgedBy: "rules", intent: "medical_question", createdAt,
+              sttConfidence: 0.84, verdict: "meta", judgedBy: "rules", intent: "medical_question", createdAt,
             },
           },
         },
