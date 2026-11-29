@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Therapist {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  patients  Patient[]
+  createdAt DateTime  @default(now())
+}
+
+model Patient {
+  id                String    @id @default(cuid())
+  therapistId       String
+  therapist         Therapist @relation(fields: [therapistId], references: [id])
+  name              String
+  honorificName     String
+  age               Int
+  knownLanguages    String // JSON array e.g. ["kn","hi"]
+  preferredLanguage String
+  caregiverName     String?
+  caregiverPhone    String?
+  callTime          String
+  notes             String?
+  recordingConsent  Boolean   @default(false)
+  plan              Plan?
+  sessions          Session[]
+  flags             Flag[]
+  createdAt         DateTime  @default(now())
+}
+
+model Plan {
+  id                String   @id @default(cuid())
+  patientId         String   @unique
+  patient           Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  warmupEnabled     Boolean  @default(true)
+  namingCount       Int      @default(8)
+  repetitionCount   Int      @default(4)
+  completionCount   Int      @default(4)
+  difficulty        Int      @default(1)
+  itemIds           String   @default("[]")
+  hintDelaySec      Int      @default(10)
+  maxHints          Int      @default(3)
+  sessionMaxMinutes Int      @default(12)
+  updatedAt         DateTime @updatedAt
+}
+
+model Item {
+  id                String  @id
+  type              String
+  category          String
+  difficulty        Int
+  englishName       String
+  imageEmoji        String?
+  imageUrl          String?
+  content           String
+  needsNativeReview Boolean @default(true)
+}
+
+model Session {
+  id            String    @id @default(cuid())
+  patientId     String
+  patient       Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  startedAt     DateTime  @default(now())
+  endedAt       DateTime?
+  status        String
+  endReason     String?
+  activeSeconds Int       @default(0)
+  language      String
+  attempts      Attempt[]
+  flags         Flag[]
+}
+
+model Attempt {
+  id               String   @id @default(cuid())
+  sessionId        String
+  session          Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  itemId           String
+  exerciseType     String
+  hintLevelReached Int
+  finalScore       String
+  therapistScore   String?
+  therapistComment String?
+  turns            Turn[]
+  createdAt        DateTime @default(now())
+}
+
+model Turn {
+  id                String   @id @default(cuid())
+  attemptId         String
+  attempt           Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  hintLevel         Int
+  aiSaid            String
+  transcriptRaw     String?
+  transcriptNorm    String?
+  detectedLanguage  String?
+  sttConfidence     Float?
+  matchScore        Float?
+  matchedAnswer     String?
+  matchedLanguage   String?
+  verdict           String
+  judgedBy          String
+  intent            String?
+  audioPath         String?
+  responseLatencyMs Int?
+  createdAt         DateTime @default(now())
+}
+
+model Flag {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  sessionId  String?
+  session    Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type       String
+  severity   String
+  message    String
+  transcript String?
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
