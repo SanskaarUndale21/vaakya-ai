@@ -74,6 +74,8 @@ model Session {
   endReason     String?
   activeSeconds Int       @default(0)
   language      String
+  /// Engine state JSON when the server drives the session (mobile app, future telephony).
+  engineState   String?
   attempts      Attempt[]
   flags         Flag[]
 }

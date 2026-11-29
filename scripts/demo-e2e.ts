@@ -135,8 +135,39 @@ async function main() {
   const after = (await api(`/api/sessions/${full.id}`)).session.attempts.find((a: { id: string }) => a.id === firstNaming.id);
   check("override saved", after.therapistScore === "incorrect");
 
+  await phoneFlow(ramesh.id);
+
   console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
   process.exit(failures ? 1 : 0);
+}
+
+/** The phone app path: bearer token, server-run engine via /events. */
+async function phoneFlow(patientId: string) {
+  const login = await fetch(`${BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "demo@vaakya.ai", password: "vaakya123" }),
+  }).then((r) => r.json());
+  const auth = { Authorization: `Bearer ${login.token}`, "Content-Type": "application/json" };
+  const call = async (path: string, body: unknown) => {
+    const res = await fetch(BASE + path, { method: "POST", headers: auth, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`${path} -> ${res.status} ${await res.text()}`);
+    return res.json();
+  };
+  const s = await call("/api/sessions", { patientId, serverEngine: true });
+  const ev = (body: unknown) => call(`/api/sessions/${s.sessionId}/events`, body);
+  type Out = { actions: { type: string; text?: string; status?: string }[]; phase: string };
+  let out: Out = await ev({ type: "START" });
+  check("phone: bearer login + greeting", out.actions.some((a) => a.type === "speak" && a.text?.startsWith("Namaskara")));
+  out = await ev({ type: "DEMO", demoAction: "yes" });
+  check("phone: item shown after consent", out.actions.some((a) => a.type === "show_item"));
+  while (out.phase === "WARMUP") out = await ev({ type: "DEMO", demoAction: "correct_hi" });
+  out = await ev({ type: "DEMO", demoAction: "correct_hi" });
+  check("phone: correct answer praised", out.actions.some((a) => a.type === "speak" && /Chennagide|Bahala/.test(a.text ?? "")), JSON.stringify(out.actions[0]));
+  out = await ev({ type: "DEMO", demoAction: "emergency" });
+  check("phone: emergency -> red flag", out.actions.some((a) => a.type === "show_red_flag") && out.actions.some((a) => a.status === "red_flag"));
+  const saved = (await api(`/api/sessions/${s.sessionId}`)).session;
+  check("phone: attempts and red flag persisted by server", saved.status === "red_flag" && saved.attempts.length >= 3 && saved.flags.some((f: { type: string }) => f.type === "red_flag"));
 }
 
 main().catch((e) => {

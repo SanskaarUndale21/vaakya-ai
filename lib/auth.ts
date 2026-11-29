@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { prisma } from "./db";
 
 export const SESSION_COOKIE = "vaakya_session";
@@ -47,8 +47,11 @@ export async function clearSessionCookie() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
+/** Browser: signed cookie. Phone app: the same signed token as `Authorization: Bearer <token>`. */
 export async function currentTherapist() {
-  const id = verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value);
+  const auth = (await headers()).get("authorization");
+  const bearer = auth?.startsWith("Bearer ") ? auth.slice(7) : undefined;
+  const id = verifySessionToken(bearer ?? (await cookies()).get(SESSION_COOKIE)?.value);
   if (!id) return null;
   return prisma.therapist.findUnique({ where: { id }, select: { id: true, name: true, email: true } });
 }
