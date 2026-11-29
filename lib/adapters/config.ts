@@ -17,11 +17,26 @@ export function providerConfig() {
   const notices: string[] = [];
 
   // A provider without its key quietly drops to the mock so the demo never breaks.
-  if (stt === "sarvam" && !process.env.SARVAM_API_KEY) (stt = "mock"), notices.push("SARVAM_API_KEY missing: using demo speech input.");
-  if (stt === "whisper" && !process.env.OPENAI_API_KEY) (stt = "mock"), notices.push("OPENAI_API_KEY missing: using demo speech input.");
-  if (tts === "sarvam" && !process.env.SARVAM_API_KEY) (tts = "browser"), notices.push("SARVAM_API_KEY missing: using browser voice.");
-  if (tts === "elevenlabs" && !process.env.ELEVENLABS_API_KEY) (tts = "browser"), notices.push("ELEVENLABS_API_KEY missing: using browser voice.");
-  if (llm === "anthropic" && !process.env.ANTHROPIC_API_KEY) (llm = "mock"), notices.push("ANTHROPIC_API_KEY missing: rules-only scoring.");
+  if (stt === "sarvam" && !process.env.SARVAM_API_KEY) {
+    stt = "mock";
+    notices.push("SARVAM_API_KEY missing: using demo speech input.");
+  }
+  if (stt === "whisper" && !process.env.OPENAI_API_KEY) {
+    stt = "mock";
+    notices.push("OPENAI_API_KEY missing: using demo speech input.");
+  }
+  if (tts === "sarvam" && !process.env.SARVAM_API_KEY) {
+    tts = "browser";
+    notices.push("SARVAM_API_KEY missing: using browser voice.");
+  }
+  if (tts === "elevenlabs" && !process.env.ELEVENLABS_API_KEY) {
+    tts = "browser";
+    notices.push("ELEVENLABS_API_KEY missing: using browser voice.");
+  }
+  if (llm === "anthropic" && !process.env.ANTHROPIC_API_KEY) {
+    llm = "mock";
+    notices.push("ANTHROPIC_API_KEY missing: rules-only scoring.");
+  }
 
   if (mode === "mock") {
     stt = stt === "browser" ? "browser" : "mock";

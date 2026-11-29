@@ -63,8 +63,11 @@ export function buildSessionItems(
     return [...fromPlan, ...exact, ...easier, ...harder].slice(0, count);
   };
 
+  // Greeting first, then counting: an easy, automatic start (spec: 1-2 warm-ups).
   const warmups = plan.warmupEnabled
-    ? catalog.filter((i) => i.id === "greeting_reply" || i.id === "count_1_5")
+    ? (["greeting_reply", "count_1_5"]
+        .map((id) => catalog.find((i) => i.id === id))
+        .filter(Boolean) as CatalogItem[])
     : [];
 
   return [

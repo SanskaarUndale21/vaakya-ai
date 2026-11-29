@@ -46,3 +46,5 @@ next-env.d.ts
 /prisma/*.db-journal
 /storage/
 /lib/generated/
+
+/public/vad/

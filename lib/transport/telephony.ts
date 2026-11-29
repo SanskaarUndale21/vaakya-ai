@@ -26,6 +26,7 @@
 import type { Lang } from "@/lib/types";
 import type { CallTransport, SpeechCapture } from "./types";
 
+/* eslint-disable @typescript-eslint/no-unused-vars -- stub keeps the interface signature */
 export class TelephonyTransport implements CallTransport {
   async speak(_text: string, _lang: Lang): Promise<void> {
     throw new Error("TelephonyTransport is not implemented in the prototype");
