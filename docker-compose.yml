@@ -1,0 +1,25 @@
+# One command: docker compose up --build   then open http://localhost:3000
+# Demo login: demo@vaakya.ai / vaakya123. Runs in mock mode with no keys.
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Leave empty for mock mode; see .env.example for live providers.
+      VAAKYA_MODE: ${VAAKYA_MODE:-mock}
+      STT_PROVIDER: ${STT_PROVIDER:-mock}
+      TTS_PROVIDER: ${TTS_PROVIDER:-browser}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      SESSION_SECRET: ${SESSION_SECRET:-vaakya-docker-demo-secret}
+    volumes:
+      - vaakya-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  vaakya-data:

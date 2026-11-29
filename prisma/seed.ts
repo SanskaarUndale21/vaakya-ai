@@ -164,6 +164,11 @@ async function fakeSession(opts: {
 }
 
 async function main() {
+  // Docker start-up runs with --if-empty so restarts keep the therapist's data.
+  if (process.argv.includes("--if-empty") && (await prisma.therapist.count()) > 0) {
+    console.log("Database already seeded, skipping.");
+    return;
+  }
   console.log("Clearing old data…");
   await prisma.turn.deleteMany();
   await prisma.attempt.deleteMany();

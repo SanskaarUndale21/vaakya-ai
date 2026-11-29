@@ -58,6 +58,13 @@ export function correctAnswer(item: CatalogItem | undefined, lang: Lang, firstNa
   }
 }
 
+/** A first-syllable attempt that never spells the whole word ("chai" -> "ch…", not "chai…"). */
+export function partialOf(word: string): string {
+  const syl = firstSyllable(word).replace("…", "");
+  const cut = syl.length >= word.length - 1 ? word.slice(0, Math.max(1, Math.ceil(word.length / 2))) : syl;
+  return `${cut}…`;
+}
+
 export type DemoUtterance = { kind: "speech"; transcript: string; confidence: number } | { kind: "silence" };
 
 /** Map a demo button to a scripted transcript (spec 10, "Mock mode script"). */
@@ -74,10 +81,8 @@ export function demoUtterance(action: DemoAction, item: CatalogItem | undefined,
       return say(correctAnswer(item, "kn", firstName));
     case "correct_hi":
       return say(correctAnswer(item, "hi", firstName));
-    case "partial": {
-      const target = correctAnswer(item, lang, firstName);
-      return say(`${firstSyllable(target.split(" ")[0] || "ta")}`);
-    }
+    case "partial":
+      return say(partialOf(correctAnswer(item, lang, firstName).split(" ")[0] || "tawa"));
     case "related": {
       const c = item?.content as Partial<NamingContent> | undefined;
       return say(c?.related?.[0] ?? "woh cheez");

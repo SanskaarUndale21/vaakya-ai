@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+mobile
+storage
+prisma/*.db
+prisma/*.db-journal
+public/vad
+lib/generated
+.env
+.env.local
+*.tsbuildinfo
