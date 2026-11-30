@@ -31,7 +31,7 @@ export function PhoneCallButton({ patientId, enabled, reason }: { patientId: str
   };
 
   return (
-    <Button variant="outline" size="sm" onClick={call} disabled={!enabled || busy} title={enabled ? "Sarvam voice agent calls the caregiver's phone" : reason}>
+    <Button variant="outline" onClick={call} disabled={!enabled || busy} title={enabled ? "Sarvam voice agent calls the caregiver's phone" : reason}>
       <PhoneOutgoing className="size-4" aria-hidden /> {busy ? "Calling…" : "Call on phone"}
     </Button>
   );

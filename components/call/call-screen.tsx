@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Mic, MicOff, PhoneOff, Phone, AlertTriangle } from "lucide-react";
+import { AlertTriangle, ChevronLeft, Mic, MicOff, Phone, PhoneOff, Volume2 } from "lucide-react";
+import { VaakyaMark } from "@/components/brand";
 import { browserRecognitionAvailable, browserRecognize, Listener } from "@/lib/client/listener";
 import { speak, stopSpeaking } from "@/lib/client/voice";
 import type { Intent } from "@/lib/intents";
@@ -304,11 +305,11 @@ export function CallScreen({
 
   if (screen === "redflag") {
     return (
-      <main className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-red-700 p-6 text-center text-white" role="alertdialog" aria-labelledby="rf-title">
+      <main className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 overflow-y-auto bg-danger p-6 text-center text-white" role="alertdialog" aria-labelledby="rf-title">
         <AlertTriangle className="size-24" aria-hidden />
-        <h1 id="rf-title" className="text-5xl font-bold">Call 108</h1>
+        <h1 id="rf-title" className="text-6xl font-bold">Call 108</h1>
         <p className="max-w-md text-[28px] leading-snug">Practice has stopped. If {firstName} is not well, call an ambulance now.</p>
-        <a href="tel:108" className="flex min-h-24 w-full max-w-md items-center justify-center gap-4 rounded-2xl bg-white text-4xl font-bold text-red-700 focus-visible:outline-4 focus-visible:outline-yellow-300">
+        <a href="tel:108" className="flex min-h-24 w-full max-w-md items-center justify-center gap-4 rounded-3xl bg-white font-display text-4xl font-bold text-danger shadow-2xl focus-visible:outline-4 focus-visible:outline-haldi">
           <Phone className="size-10" aria-hidden /> Call 108
         </a>
         {patient.caregiverPhone && (
@@ -321,126 +322,153 @@ export function CallScreen({
     );
   }
 
+  const ringColor = mode === "speaking" ? "text-neel" : mode === "listening" ? "text-ok" : mode === "thinking" ? "text-haldi" : "text-muted-foreground";
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 py-6 text-[28px]">
-      <header className="flex items-center justify-between text-base text-muted-foreground">
-        <Link href="/dashboard" className="underline-offset-4 hover:underline">← Dashboard</Link>
-        <span>{demoMode ? "Demo mode" : "Live microphone"}</span>
+    <main className="flex min-h-dvh w-full flex-col bg-background text-[28px]">
+      <header className="flex h-14 items-center justify-between border-b bg-card px-4 text-base">
+        <Link href="/dashboard" className="inline-flex items-center gap-1 rounded-md font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <ChevronLeft className="size-5" aria-hidden /> Dashboard
+        </Link>
+        <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
+          <span aria-hidden className={cn("size-2 rounded-full", demoMode ? "bg-haldi" : "bg-ok")} />
+          {demoMode ? "Demo mode" : "Live microphone"}
+        </span>
       </header>
 
-      {notice && (
-        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-base text-amber-900">
-          {notice}
-        </p>
-      )}
-
-      {screen === "pre" || screen === "starting" ? (
-        <section className="flex flex-1 flex-col items-center justify-center gap-10 text-center">
-          <div>
-            <p className="text-xl text-muted-foreground">Today&apos;s practice for</p>
-            <h1 className="mt-2 text-5xl font-semibold">{patient.name}</h1>
-          </div>
-          <button
-            onClick={start}
-            disabled={screen === "starting"}
-            className="flex min-h-24 w-full items-center justify-center gap-4 rounded-3xl bg-emerald-600 text-4xl font-semibold text-white shadow-lg transition hover:bg-emerald-700 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-emerald-800 disabled:opacity-60"
-          >
-            <Phone className="size-10" aria-hidden />
-            {screen === "starting" ? "Connecting…" : "Start practice"}
-          </button>
-          <p className="text-lg text-muted-foreground">
-            {demoMode ? "Demo controls will appear during the call." : "We will ask to use the microphone."}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+        {notice && (
+          <p role="status" className="rounded-xl bg-haldi-soft px-4 py-3 text-base text-haldi-ink">
+            {notice}
           </p>
-        </section>
-      ) : screen === "micdenied" ? (
-        <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center" role="alert">
-          <MicOff className="size-20 text-red-600" aria-hidden />
-          <h1 className="text-4xl font-semibold">Microphone is blocked</h1>
-          <p className="text-xl leading-relaxed">Tap the lock icon next to the web address, allow the microphone, then reload this page.</p>
-          <button onClick={() => location.reload()} className="min-h-20 w-full rounded-2xl bg-primary text-3xl text-primary-foreground">Reload</button>
-          <button onClick={() => { setDemoMode(true); setScreen("pre"); }} className="min-h-20 w-full rounded-2xl border-2 border-primary text-2xl text-primary">
-            Use demo controls instead
-          </button>
-        </section>
-      ) : screen === "error" ? (
-        <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center" role="alert">
-          <h1 className="text-4xl font-semibold">Could not start the call</h1>
-          <p className="text-xl">Please check the internet connection and try again.</p>
-          <button onClick={() => setScreen("pre")} className="min-h-20 w-full rounded-2xl bg-primary text-3xl text-primary-foreground">Try again</button>
-        </section>
-      ) : screen === "done" ? (
-        <section className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
-          <div className="text-8xl" aria-hidden>🌼</div>
-          <h1 className="text-5xl font-semibold">Well done!</h1>
-          <p className="text-[28px]">Practice saved. {correct} {correct === 1 ? "word" : "words"} named correctly.</p>
-          <Link href="/dashboard" className="flex min-h-24 w-full items-center justify-center rounded-3xl bg-primary text-4xl font-semibold text-primary-foreground">
-            Close
-          </Link>
-        </section>
-      ) : (
-        <section className="flex flex-1 flex-col items-center gap-6">
-          <div className="flex flex-wrap justify-center gap-2" aria-label={`Item ${progress.index + 1} of ${progress.total}`}>
-            {Array.from({ length: progress.total }).map((_, i) => (
-              <span key={i} className={cn("size-3 rounded-full", i < progress.index ? "bg-primary" : i === progress.index && item ? "bg-amber-500" : "bg-muted-foreground/25")} />
-            ))}
-          </div>
-          <p className="text-lg text-muted-foreground">{item ? `Item ${progress.index + 1} of ${progress.total}` : "Hello"}</p>
+        )}
 
-          <div className="relative flex size-64 items-center justify-center">
-            <span
-              aria-hidden
-              className={cn(
-                "absolute inset-0 rounded-full border-8 transition-colors",
-                mode === "speaking" && "animate-pulse border-primary/70",
-                mode === "listening" && "border-emerald-500",
-                mode === "thinking" && "animate-pulse border-amber-400",
-                mode === "idle" && "border-muted",
-              )}
-            />
-            <span className="text-[150px] leading-none" role="img" aria-label={item?.label ?? "Vaakya"}>
-              {item?.emoji ?? "🙏"}
+        {screen === "pre" || screen === "starting" ? (
+          <section className="flex flex-1 flex-col items-center justify-center gap-10 text-center">
+            <div className="flex flex-col items-center">
+              <VaakyaMark className="size-16 text-neel" />
+              <p className="mt-6 text-xl text-muted-foreground">Today&apos;s practice for</p>
+              <h1 className="mt-1 text-5xl font-semibold sm:text-6xl">{patient.name}</h1>
+            </div>
+            <button
+              onClick={start}
+              disabled={screen === "starting"}
+              className="flex min-h-24 w-full items-center justify-center gap-4 rounded-full bg-neel font-display text-4xl font-semibold text-white shadow-[0_18px_40px_-18px_rgb(28_37_102/0.9)] transition hover:bg-neel/90 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-haldi disabled:opacity-60 dark:text-neel-deep"
+            >
+              <Phone className="size-10" aria-hidden />
+              {screen === "starting" ? "Connecting…" : "Start practice"}
+            </button>
+            <p className="text-lg text-muted-foreground">
+              {demoMode ? "Demo controls will appear during the call." : "We will ask to use the microphone."}
+            </p>
+          </section>
+        ) : screen === "micdenied" ? (
+          <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center" role="alert">
+            <span className="flex size-28 items-center justify-center rounded-full bg-danger-soft">
+              <MicOff className="size-14 text-danger" aria-hidden />
             </span>
-          </div>
-
-          <p className="flex items-center gap-2 text-xl font-medium" aria-live="polite">
-            {mode === "listening" ? <><Mic className="size-6 text-emerald-600" aria-hidden /> Listening…</> : mode === "speaking" ? "Vaakya is speaking" : mode === "thinking" ? "Checking…" : ""}
-          </p>
-          <p className="min-h-16 text-center text-2xl leading-snug">{caption}</p>
-          <p className="min-h-8 text-center text-lg text-muted-foreground" aria-live="polite">
-            {heard && <>Heard: “{heard}”</>}
-          </p>
-
-          <button
-            onClick={endCall}
-            className="flex min-h-20 w-full items-center justify-center gap-3 rounded-3xl bg-red-600 text-3xl font-semibold text-white hover:bg-red-700 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-red-800"
-          >
-            <PhoneOff className="size-8" aria-hidden /> End
-          </button>
-
-          {demoMode && (
-            <details open className="w-full rounded-2xl border bg-card p-4 text-base">
-              <summary className="cursor-pointer font-semibold">Demo controls</summary>
-              <p className="mt-1 text-sm text-muted-foreground">{awaiting ? "Pick what the patient says." : "Wait for Vaakya to finish speaking."}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {DEMO_BUTTONS.map((b) => (
-                  <button
-                    key={b.id}
-                    onClick={() => onDemo(b.id)}
-                    disabled={!awaiting}
+            <h1 className="text-4xl font-semibold">Microphone is blocked</h1>
+            <p className="text-xl leading-relaxed">Tap the lock icon next to the web address, allow the microphone, then reload this page.</p>
+            <button onClick={() => location.reload()} className="min-h-20 w-full rounded-full bg-neel font-display text-3xl font-semibold text-white dark:text-neel-deep">Reload</button>
+            <button onClick={() => { setDemoMode(true); setScreen("pre"); }} className="min-h-20 w-full rounded-full border-2 border-neel text-2xl font-medium text-neel">
+              Use demo controls instead
+            </button>
+          </section>
+        ) : screen === "error" ? (
+          <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center" role="alert">
+            <h1 className="text-4xl font-semibold">Could not start the call</h1>
+            <p className="text-xl">Please check the internet connection and try again.</p>
+            <button onClick={() => setScreen("pre")} className="min-h-20 w-full rounded-full bg-neel font-display text-3xl font-semibold text-white dark:text-neel-deep">Try again</button>
+          </section>
+        ) : screen === "done" ? (
+          <section className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
+            <span className="flex size-44 items-center justify-center rounded-full bg-haldi-soft text-8xl" aria-hidden>🌼</span>
+            <h1 className="text-6xl font-semibold">Well done!</h1>
+            <p className="text-[28px] leading-snug">Practice saved. {correct} {correct === 1 ? "word" : "words"} named correctly.</p>
+            <Link href="/dashboard" className="flex min-h-24 w-full items-center justify-center rounded-full bg-neel font-display text-4xl font-semibold text-white dark:text-neel-deep">
+              Close
+            </Link>
+          </section>
+        ) : (
+          <section className="flex flex-1 flex-col items-center gap-5">
+            <div className="w-full">
+              <div className="flex gap-1.5" aria-hidden>
+                {Array.from({ length: progress.total }).map((_, i) => (
+                  <span
+                    key={i}
                     className={cn(
-                      "min-h-12 rounded-xl border px-3 py-2 text-left text-sm font-medium transition hover:bg-accent disabled:opacity-40",
-                      b.tone === "danger" && "border-red-300 text-red-700",
-                      b.tone === "warn" && "border-amber-300 text-amber-800",
+                      "h-2 flex-1 rounded-full transition-colors",
+                      i < progress.index ? "bg-neel" : i === progress.index && item ? "bg-haldi" : "bg-muted-foreground/20",
                     )}
-                  >
-                    {b.label}
-                  </button>
+                  />
                 ))}
               </div>
-            </details>
-          )}
-        </section>
-      )}
+              <p className="mt-2 text-center text-lg text-muted-foreground" aria-label={item ? `Item ${progress.index + 1} of ${progress.total}` : undefined}>
+                {item ? `Item ${progress.index + 1} of ${progress.total}` : "Hello"}
+              </p>
+            </div>
+
+            <div className={cn("relative size-72 sm:size-80", ringColor)}>
+              <div className="voice-ring" data-mode={mode} aria-hidden>
+                {Array.from({ length: 44 }).map((_, i) => (
+                  <i key={i} style={{ transform: `rotate(${i * (360 / 44)}deg)` }}>
+                    <b style={{ animationDelay: `${((i * 7) % 11) * 0.1}s` }} />
+                  </i>
+                ))}
+              </div>
+              <div
+                className={cn(
+                  "absolute inset-10 flex items-center justify-center rounded-full border-4 bg-card shadow-[0_30px_60px_-30px_rgb(28_37_102/0.55)] transition-colors",
+                  mode === "speaking" ? "border-neel" : mode === "listening" ? "border-ok" : mode === "thinking" ? "border-haldi" : "border-border",
+                  mode === "idle" && "breathe",
+                )}
+              >
+                <span className="text-[120px] leading-none sm:text-[136px]" role="img" aria-label={item?.label ?? "Vaakya"}>
+                  {item?.emoji ?? "🙏"}
+                </span>
+              </div>
+            </div>
+
+            <p className={cn("flex min-h-8 items-center gap-2 text-xl font-semibold", ringColor)} aria-live="polite">
+              {mode === "listening" ? <><Mic className="size-6" aria-hidden /> Listening…</> : mode === "speaking" ? <><Volume2 className="size-6" aria-hidden /> Vaakya is speaking</> : mode === "thinking" ? "Checking…" : ""}
+            </p>
+            <p className="min-h-16 max-w-[22ch] text-center font-display text-[30px] leading-snug font-medium text-balance">{caption}</p>
+            <p className="min-h-8 text-center text-lg text-muted-foreground" aria-live="polite">
+              {heard && <>Heard: “{heard}”</>}
+            </p>
+
+            <button
+              onClick={endCall}
+              className="mt-auto flex min-h-20 w-full items-center justify-center gap-3 rounded-full bg-danger font-display text-3xl font-semibold text-white transition hover:bg-danger/90 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-haldi dark:text-neel-deep"
+            >
+              <PhoneOff className="size-8" aria-hidden /> End
+            </button>
+
+            {demoMode && (
+              <details open className="w-full rounded-2xl border bg-card p-4 text-base">
+                <summary className="cursor-pointer font-display text-lg font-semibold">Demo controls</summary>
+                <p className="mt-1 text-sm text-muted-foreground">{awaiting ? "Pick what the patient says." : "Wait for Vaakya to finish speaking."}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {DEMO_BUTTONS.map((b) => (
+                    <button
+                      key={b.id}
+                      onClick={() => onDemo(b.id)}
+                      disabled={!awaiting}
+                      className={cn(
+                        "min-h-12 rounded-xl border bg-background px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-accent disabled:opacity-40",
+                        b.tone === "danger" && "border-danger/50 text-danger",
+                        b.tone === "warn" && "border-haldi/60 text-haldi-ink",
+                      )}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
+          </section>
+        )}
+      </div>
     </main>
   );
 }

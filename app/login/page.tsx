@@ -1,8 +1,16 @@
 import { redirect } from "next/navigation";
+import { VaakyaMark, Wordmark } from "@/components/brand";
 import { currentTherapist } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Log in · Vaakya.ai" };
+
+const GREETINGS = [
+  { text: "ನಮಸ್ಕಾರ", lang: "kn" },
+  { text: "नमस्ते", lang: "hi" },
+  { text: "नमस्कार", lang: "mr" },
+  { text: "Hello", lang: "en" },
+];
 
 export default async function LoginPage(props: PageProps<"/login">) {
   if (await currentTherapist()) redirect("/dashboard");
@@ -10,20 +18,37 @@ export default async function LoginPage(props: PageProps<"/login">) {
   const next = typeof sp.next === "string" && sp.next.startsWith("/") ? sp.next : "/dashboard";
   const mock = process.env.HIDE_DEMO_LOGIN !== "1";
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <p className="text-4xl" aria-hidden>🗣️</p>
-          <h1 className="mt-2 text-3xl font-semibold text-primary">Vaakya.ai</h1>
-          <p className="mt-1 text-muted-foreground">Daily speech practice, in their own language.</p>
-        </div>
-        <LoginForm next={next} />
-        {mock && (
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            Demo login: demo@vaakya.ai / vaakya123
+    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-neel-deep px-6 py-8 text-white sm:px-10 lg:px-14 lg:py-12">
+        <Wordmark className="text-2xl" />
+        <div className="relative z-10 my-10 lg:my-0">
+          <ul className="space-y-1 font-display text-5xl leading-[1.1] font-semibold sm:text-6xl lg:text-7xl">
+            {GREETINGS.map((g, i) => (
+              <li key={g.lang} lang={g.lang} className={i === 0 ? "text-haldi" : i === 3 ? "text-white" : "text-white/75"}>
+                {g.text}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 max-w-md text-lg text-white/80">
+            Daily speech practice for stroke survivors, in the languages they think in. You set the plan, a slow and kind voice runs the practice, and you review every answer.
           </p>
-        )}
-      </div>
+        </div>
+        <p className="relative z-10 hidden text-sm text-white/60 lg:block">Kannada, Hindi, Marathi and English, mixed the way families speak.</p>
+        <VaakyaMark mono className="pointer-events-none absolute hidden lg:block -right-28 -bottom-40 size-[30rem] text-white/[0.05]" />
+      </section>
+
+      <section className="flex items-center justify-center px-4 py-10 sm:px-8">
+        <div className="w-full max-w-sm">
+          <h1 className="text-3xl font-semibold">Log in</h1>
+          <p className="mt-1 text-muted-foreground">For therapists. Patients are called by Vaakya.</p>
+          <LoginForm next={next} />
+          {mock && (
+            <p className="mt-6 rounded-xl bg-haldi-soft px-4 py-3 text-sm text-haldi-ink">
+              Demo login: demo@vaakya.ai / vaakya123
+            </p>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

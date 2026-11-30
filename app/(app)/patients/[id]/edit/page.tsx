@@ -13,7 +13,7 @@ export default async function EditPatientPage(props: PageProps<"/patients/[id]/e
   if (!p) notFound();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Edit {p.name}</h1>
+      <h1 className="text-3xl font-semibold">Edit {p.name}</h1>
       <PatientForm
         patientId={p.id}
         initial={{

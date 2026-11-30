@@ -32,17 +32,17 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-6 shadow-sm">
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" autoComplete="username" required defaultValue="demo@vaakya.ai" />
+        <Label htmlFor="email" className="text-sm">Email</Label>
+        <Input id="email" name="email" type="email" autoComplete="username" required defaultValue="demo@vaakya.ai" className="h-12 bg-card text-base" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <Label htmlFor="password" className="text-sm">Password</Label>
+        <Input id="password" name="password" type="password" autoComplete="current-password" required className="h-12 bg-card text-base" />
       </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" className="h-11 w-full text-base" disabled={pending}>
+      {error && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
+      <Button type="submit" className="h-12 w-full text-base" disabled={pending}>
         {pending ? "Logging in…" : "Log in"}
       </Button>
     </form>

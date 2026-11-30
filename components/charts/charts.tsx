@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -14,35 +15,62 @@ import {
 } from "recharts";
 
 /*
- * Chart palette (validated reference palette, light surface):
- * exercise types use categorical slots 1-3 in fixed order; hint levels are
- * ordinal so they use one teal hue, dark (no help) to light (modelled).
- * Text stays in text inks; legends + tooltips mean identity is never colour-only.
+ * Chart palette, validated with the six-checks validator for both surfaces:
+ * light #ffffff: naming #3f51c4, repetition #c4700c, completion #14967f (all PASS)
+ * dark  #171c38: naming #7584ec, repetition #cc8020, completion #26a88e (all PASS)
+ * Exercise types keep this fixed order. Hint levels are ordinal, so they use one
+ * indigo ramp, strongest = no help needed. Axes, grid and tooltips take theme
+ * tokens from globals.css; text never wears a series colour.
  */
-export const SERIES = { naming: "#257de0", repetition: "#f47230", completion: "#00b894", overall: "#1f5f5b" };
-const HINT_RAMP = ["#1f5f5b", "#3f8f87", "#7dbdb4", "#c3e3dd"];
-const AXIS = { stroke: "#a3a3a3", fontSize: 12, tickLine: false, axisLine: false } as const;
+const LIGHT = {
+  naming: "#3f51c4",
+  repetition: "#c4700c",
+  completion: "#14967f",
+  overall: "#2b3990",
+  hint: ["#26338a", "#5161c4", "#909bdc", "#c8cef0"],
+  surface: "#ffffff",
+};
+const DARK = {
+  naming: "#7584ec",
+  repetition: "#cc8020",
+  completion: "#26a88e",
+  overall: "#8c98f0",
+  hint: ["#c8cef0", "#909bdc", "#5a69cc", "#36428f"],
+  surface: "#171c38",
+};
+
+const query = "(prefers-color-scheme: dark)";
+function subscribe(cb: () => void) {
+  const m = window.matchMedia(query);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+}
+function usePalette() {
+  const dark = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+  return dark ? DARK : LIGHT;
+}
+
+export const SERIES = { naming: LIGHT.naming, repetition: LIGHT.repetition, completion: LIGHT.completion, overall: LIGHT.overall };
+const AXIS = { fontSize: 12, tickLine: false, axisLine: false } as const;
 const pct = (v: unknown) => (typeof v === "number" ? `${Math.round(v * 100)}%` : "–");
 const shortDay = (d: string) => {
   const [, m, day] = d.split("-");
   return `${Number(day)}/${Number(m)}`;
 };
+const TIP = { fontSize: 13 } as const;
 
 export function Sparkline({ data, label }: { data: { day: string; accuracy: number | null }[]; label: string }) {
+  const p = usePalette();
   const has = data.some((d) => d.accuracy !== null);
-  if (!has) return <span className="text-xs text-muted-foreground">No data</span>;
+  if (!has) return <span className="text-sm text-muted-foreground">No practice yet</span>;
   return (
-    <div className="h-9 w-32" role="img" aria-label={label}>
+    <div className="h-10 w-28 shrink-0" role="img" aria-label={label}>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 4, bottom: 4, left: 4, right: 4 }}>
+        <LineChart data={data} margin={{ top: 5, bottom: 5, left: 5, right: 5 }}>
           <YAxis domain={[0, 1]} hide />
-          <Tooltip
-            formatter={(v) => [pct(v), "Accuracy"]}
-            labelFormatter={(l) => shortDay(String(l))}
-            contentStyle={{ fontSize: 12, borderRadius: 8 }}
-          />
+          <Tooltip formatter={(v) => [pct(v), "Accuracy"]} labelFormatter={(l) => shortDay(String(l))} contentStyle={TIP} />
           <XAxis dataKey="day" hide />
-          <Line type="monotone" dataKey="accuracy" stroke={SERIES.overall} strokeWidth={2} dot={{ r: 2.5 }} connectNulls isAnimationActive={false} />
+          <Line type="monotone" dataKey="accuracy" stroke={p.overall} strokeWidth={2} dot={{ r: 2.5, fill: p.overall, strokeWidth: 0 }} activeDot={{ r: 4, stroke: p.surface, strokeWidth: 2 }} connectNulls isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -52,17 +80,18 @@ export function Sparkline({ data, label }: { data: { day: string; accuracy: numb
 type TrendPoint = { day: string; naming: number | null; repetition: number | null; completion: number | null };
 
 export function AccuracyTrend({ data }: { data: TrendPoint[] }) {
+  const p = usePalette();
   return (
     <div className="h-64 w-full" role="img" aria-label="Accuracy by exercise type, last 14 days">
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: -8 }}>
-          <CartesianGrid vertical={false} stroke="#ececec" />
+          <CartesianGrid vertical={false} />
           <XAxis dataKey="day" tickFormatter={shortDay} {...AXIS} />
           <YAxis domain={[0, 1]} tickFormatter={pct} {...AXIS} width={44} />
-          <Tooltip formatter={(v, n) => [pct(v), String(n)]} labelFormatter={(l) => shortDay(String(l))} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-          <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: "#525252" }} />
+          <Tooltip formatter={(v, n) => [pct(v), String(n)]} labelFormatter={(l) => shortDay(String(l))} contentStyle={TIP} />
+          <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
           {(["naming", "repetition", "completion"] as const).map((k) => (
-            <Line key={k} type="monotone" dataKey={k} name={k[0].toUpperCase() + k.slice(1)} stroke={SERIES[k]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} connectNulls isAnimationActive={false} />
+            <Line key={k} type="monotone" dataKey={k} name={k[0].toUpperCase() + k.slice(1)} stroke={p[k]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: p.surface, fill: p[k] }} activeDot={{ r: 5, strokeWidth: 2, stroke: p.surface }} connectNulls isAnimationActive={false} />
           ))}
         </LineChart>
       </ResponsiveContainer>
@@ -73,6 +102,7 @@ export function AccuracyTrend({ data }: { data: TrendPoint[] }) {
 type HintPoint = { day: string; noHint: number; hint1: number; hint2: number; modelled: number };
 
 export function HintBars({ data }: { data: HintPoint[] }) {
+  const p = usePalette();
   const keys = [
     ["noHint", "No hint"],
     ["hint1", "Hint 1 (meaning)"],
@@ -83,13 +113,13 @@ export function HintBars({ data }: { data: HintPoint[] }) {
     <div className="h-64 w-full" role="img" aria-label="Hint level reached per day">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: -16 }} barCategoryGap="30%">
-          <CartesianGrid vertical={false} stroke="#ececec" />
+          <CartesianGrid vertical={false} />
           <XAxis dataKey="day" tickFormatter={shortDay} {...AXIS} />
           <YAxis allowDecimals={false} {...AXIS} width={40} />
-          <Tooltip labelFormatter={(l) => shortDay(String(l))} contentStyle={{ fontSize: 12, borderRadius: 8 }} cursor={{ fill: "#f5f5f5" }} />
-          <Legend wrapperStyle={{ fontSize: 12, color: "#525252" }} />
+          <Tooltip labelFormatter={(l) => shortDay(String(l))} contentStyle={TIP} />
+          <Legend wrapperStyle={{ fontSize: 13 }} />
           {keys.map(([k, name], i) => (
-            <Bar key={k} dataKey={k} name={name} stackId="h" fill={HINT_RAMP[i]} stroke="#ffffff" strokeWidth={2} radius={i === keys.length - 1 ? [4, 4, 0, 0] : 0} isAnimationActive={false} />
+            <Bar key={k} dataKey={k} name={name} stackId="h" fill={p.hint[i]} stroke={p.surface} strokeWidth={2} radius={i === keys.length - 1 ? [4, 4, 0, 0] : 0} isAnimationActive={false} />
           ))}
         </BarChart>
       </ResponsiveContainer>
@@ -98,15 +128,16 @@ export function HintBars({ data }: { data: HintPoint[] }) {
 }
 
 export function MinutesBars({ data }: { data: { day: string; minutes: number }[] }) {
+  const p = usePalette();
   return (
     <div className="h-48 w-full" role="img" aria-label="Practice minutes per day">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>
-          <CartesianGrid vertical={false} stroke="#ececec" />
+          <CartesianGrid vertical={false} />
           <XAxis dataKey="day" tickFormatter={shortDay} {...AXIS} />
           <YAxis allowDecimals={false} {...AXIS} width={40} />
-          <Tooltip formatter={(v) => [`${v} min`, "Practice"]} labelFormatter={(l) => shortDay(String(l))} contentStyle={{ fontSize: 12, borderRadius: 8 }} cursor={{ fill: "#f5f5f5" }} />
-          <Bar dataKey="minutes" fill={SERIES.overall} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Tooltip formatter={(v) => [`${v} min`, "Practice"]} labelFormatter={(l) => shortDay(String(l))} contentStyle={TIP} />
+          <Bar dataKey="minutes" fill={p.overall} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

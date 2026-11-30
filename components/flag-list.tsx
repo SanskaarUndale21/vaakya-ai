@@ -29,7 +29,7 @@ const LABEL: Record<string, string> = {
 export function FlagList({ flags, readOnly = false }: { flags: FlagView[]; readOnly?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
-  if (!flags.length) return <p className="text-sm text-muted-foreground">No open flags.</p>;
+  if (!flags.length) return <p className="text-sm text-muted-foreground">No flags.</p>;
 
   async function resolve(id: string) {
     setBusy(id);
@@ -41,19 +41,29 @@ export function FlagList({ flags, readOnly = false }: { flags: FlagView[]; readO
   }
 
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-3">
       {flags.map((f) => (
-        <li key={f.id} className={cn("flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3", f.severity === "high" && "border-red-300 bg-red-50", f.severity === "medium" && "border-amber-200 bg-amber-50/60")}>
-          <div className="space-y-1 text-sm">
-            <p className="font-medium">
-              {LABEL[f.type] ?? f.type} <span className="font-normal text-muted-foreground">· {f.severity} · {new Date(f.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
+        <li
+          key={f.id}
+          className={cn(
+            "flex flex-wrap items-start justify-between gap-3 rounded-xl border-l-4 p-4",
+            f.severity === "high" ? "border-danger bg-danger-soft" : f.severity === "medium" ? "border-haldi bg-haldi-soft" : "border-border bg-muted/60",
+          )}
+        >
+          <div className="min-w-0 space-y-1 text-sm">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-display text-base font-semibold">{LABEL[f.type] ?? f.type}</span>
+              <span className={cn("inline-block text-xs font-semibold first-letter:uppercase", f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-haldi-ink" : "text-muted-foreground")}>
+                {f.severity} priority
+              </span>
+              <span className="text-xs text-muted-foreground">{new Date(f.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
             </p>
-            <p>{f.message}</p>
+            <p className="text-[15px]">{f.message}</p>
             {f.transcript && <p className="text-muted-foreground">Heard: “{f.transcript}”</p>}
-            {f.sessionId && <Link href={`/sessions/${f.sessionId}`} className="text-primary underline-offset-4 hover:underline">Open session</Link>}
+            {f.sessionId && <Link href={`/sessions/${f.sessionId}`} className="inline-block font-medium text-neel underline underline-offset-4">Open session</Link>}
           </div>
           {!readOnly && (
-            <Button size="sm" variant="outline" className="no-print" disabled={busy === f.id} onClick={() => resolve(f.id)}>
+            <Button size="sm" variant="outline" className="no-print bg-card" disabled={busy === f.id} onClick={() => resolve(f.id)}>
               Mark resolved
             </Button>
           )}

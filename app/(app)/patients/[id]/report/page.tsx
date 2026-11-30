@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Wordmark } from "@/components/brand";
 import { AccuracyTrend, HintBars, MinutesBars } from "@/components/charts/charts";
 import { FlagList } from "@/components/flag-list";
 import { ReportActions } from "@/components/report-actions";
@@ -51,52 +53,62 @@ export default async function ReportPage(props: PageProps<"/patients/[id]/report
   const shift = (n: number) => isoWeek(new Date(start.getTime() + n * 7 * DAY + DAY));
 
   return (
-    <article className="mx-auto max-w-4xl space-y-6 print:max-w-none">
+    <article className="mx-auto max-w-4xl space-y-8 print:max-w-none">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/patients/${id}`} className="text-sm text-muted-foreground hover:underline">← {patient.name}</Link>
-        <div className="flex items-center gap-2 text-sm">
-          <Link className="rounded-md border px-3 py-1.5 hover:bg-accent" href={`?week=${shift(-1)}`}>← Previous week</Link>
-          <Link className="rounded-md border px-3 py-1.5 hover:bg-accent" href={`?week=${shift(1)}`}>Next week →</Link>
+        <Link href={`/patients/${id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <ChevronLeft className="size-4" aria-hidden /> {patient.name}
+        </Link>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Link className="inline-flex h-9 items-center gap-1 rounded-lg border bg-card px-3 font-medium hover:bg-accent" href={`?week=${shift(-1)}`}>
+            <ChevronLeft className="size-4" aria-hidden /> Previous week
+          </Link>
+          <Link className="inline-flex h-9 items-center gap-1 rounded-lg border bg-card px-3 font-medium hover:bg-accent" href={`?week=${shift(1)}`}>
+            Next week <ChevronRight className="size-4" aria-hidden />
+          </Link>
           <ReportActions />
         </div>
       </div>
 
-      <header className="border-b pb-4">
-        <p className="text-sm text-muted-foreground">Vaakya.ai weekly speech practice report · week {week}</p>
-        <h1 className="text-2xl font-semibold">{patient.name}, {patient.age}</h1>
-        <p className="text-sm text-muted-foreground">
-          {fmtDate(start)} to {fmtDate(lastDay < start ? start : lastDay)} · languages: {parseLangs(patient.knownLanguages).map((l) => LANG_LABEL[l]).join(", ")} · prepared for Dr. {t.name.replace(/^Dr\.?\s*/, "")}
+      <header className="overflow-hidden rounded-2xl bg-neel-deep px-6 py-6 text-white print:rounded-none print:bg-white print:px-0 print:text-black">
+        <div className="flex items-center justify-between gap-4">
+          <Wordmark className="text-lg" />
+          <span className="rounded-full bg-white/10 px-3 py-1 text-sm tabular-nums print:bg-transparent">Week {week}</span>
+        </div>
+        <h1 className="mt-6 text-3xl font-semibold sm:text-4xl">{patient.name}, {patient.age}</h1>
+        <p className="mt-1 text-white/75 print:text-black/70">Weekly speech practice report, {fmtDate(start)} to {fmtDate(lastDay < start ? start : lastDay)}</p>
+        <p className="mt-3 text-sm text-white/75 print:text-black/70">
+          Languages: {parseLangs(patient.knownLanguages).map((l) => LANG_LABEL[l]).join(", ")}. Prepared for Dr. {t.name.replace(/^Dr\.?\s*/, "")}.
         </p>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Num label="Sessions completed" value={`${sessions.filter((s) => s.status === "completed").length} of 7 days`} />
         <Num label="Missed calls" value={String(sessions.filter((s) => s.status === "missed").length)} />
         <Num label="Practice time" value={`${minutes} min`} sub="target 60 min" />
         <Num label="Accuracy" value={pct(acc)} sub={prevAcc === null || acc === null ? "no previous week" : `${acc >= prevAcc ? "up" : "down"} from ${pct(prevAcc)} last week`} />
       </section>
-      <p className="text-sm text-muted-foreground">
+      <p className="max-w-prose text-[15px] text-muted-foreground">
         Help needed this week: {hints.noHint} answered without a hint, {hints.hint1} after a meaning hint, {hints.hint2} after a first-sound hint, {hints.modelled} after modelling.
         {overrides > 0 && ` ${overrides} score${overrides === 1 ? "" : "s"} adjusted by the therapist and included above.`}
       </p>
 
-      <section className="break-inside-avoid rounded-xl border bg-card p-4">
-        <h2 className="mb-2 font-medium">Accuracy by exercise type</h2>
+      <section className="break-inside-avoid rounded-2xl border bg-card p-5">
+        <h2 className="mb-3 text-lg font-semibold">Accuracy by exercise type</h2>
         <AccuracyTrend data={daily} />
       </section>
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="break-inside-avoid rounded-xl border bg-card p-4">
-          <h2 className="mb-2 font-medium">Practice minutes per day</h2>
+        <section className="break-inside-avoid rounded-2xl border bg-card p-5">
+          <h2 className="mb-3 text-lg font-semibold">Practice minutes per day</h2>
           <MinutesBars data={daily} />
         </section>
-        <section className="break-inside-avoid rounded-xl border bg-card p-4">
-          <h2 className="mb-2 font-medium">Help needed per day</h2>
+        <section className="break-inside-avoid rounded-2xl border bg-card p-5">
+          <h2 className="mb-3 text-lg font-semibold">Help needed per day</h2>
           <HintBars data={hintsDaily} />
         </section>
       </div>
 
       <section className="break-inside-avoid space-y-2">
-        <h2 className="font-medium">Top 5 hardest items</h2>
+        <h2 className="text-lg font-semibold">Top 5 hardest items</h2>
         {hard.length === 0 ? (
           <p className="text-sm text-muted-foreground">No scored items this week.</p>
         ) : (
@@ -119,17 +131,17 @@ export default async function ReportPage(props: PageProps<"/patients/[id]/report
       </section>
 
       <section className="break-inside-avoid space-y-2">
-        <h2 className="font-medium">Flags this week</h2>
+        <h2 className="text-lg font-semibold">Flags this week</h2>
         <FlagList readOnly flags={flags.map((f) => ({ ...f, message: f.resolved ? `${f.message} (resolved)` : f.message, createdAt: f.createdAt.toISOString() }))} />
       </section>
 
       <section className="break-inside-avoid space-y-2">
-        <h2 className="font-medium">Therapist notes</h2>
+        <h2 className="text-lg font-semibold">Therapist notes</h2>
         <textarea
           aria-label="Therapist notes for this report"
           rows={5}
           placeholder="Observations, plan changes, advice for the family…"
-          className="w-full rounded-lg border bg-background p-3 text-sm print:border-0 print:p-0"
+          className="w-full rounded-xl border bg-card p-4 text-[15px] print:border-0 print:p-0"
         />
       </section>
     </article>
@@ -138,10 +150,10 @@ export default async function ReportPage(props: PageProps<"/patients/[id]/report
 
 function Num({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
-      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+    <div className="rounded-2xl border bg-card p-4">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</p>
+      {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
     </div>
   );
 }

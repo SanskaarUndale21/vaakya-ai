@@ -102,10 +102,10 @@ export function PatientForm({ patientId, initial }: { patientId?: string; initia
     router.refresh();
   }
 
-  const err = (k: string) => errors[k] && <p className="text-sm text-destructive" id={`${k}-err`}>{errors[k]}</p>;
+  const err = (k: string) => errors[k] && <p className="text-sm font-medium text-danger" id={`${k}-err`}>{errors[k]}</p>;
 
   return (
-    <form onSubmit={submit} className="max-w-2xl space-y-6" noValidate>
+    <form onSubmit={submit} className="max-w-3xl space-y-7 rounded-2xl border bg-card p-5 sm:p-7" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" id="name" error={err("name")}>
           <Input id="name" required value={v.name} onChange={(e) => set("name", e.target.value)} placeholder="Ramesh Patil" />
@@ -122,7 +122,7 @@ export function PatientForm({ patientId, initial }: { patientId?: string; initia
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Known languages</legend>
+        <legend className="mb-1 text-sm font-medium">Known languages</legend>
         <div className="flex flex-wrap gap-2">
           {LANGS.map((l) => {
             const on = v.knownLanguages.includes(l);
@@ -132,7 +132,7 @@ export function PatientForm({ patientId, initial }: { patientId?: string; initia
                 key={l}
                 aria-pressed={on}
                 onClick={() => toggleLang(l)}
-                className={cn("rounded-full border px-3 py-1.5 text-sm transition", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+                className={cn("h-10 rounded-full border px-4 text-sm font-medium transition-colors", on ? "border-neel bg-neel text-white dark:text-neel-deep" : "bg-background hover:bg-accent")}
               >
                 {LANG_LABEL[l]}
               </button>
@@ -143,11 +143,11 @@ export function PatientForm({ patientId, initial }: { patientId?: string; initia
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Preferred language (Vaakya speaks this)</legend>
+        <legend className="mb-1 text-sm font-medium">Preferred language (Vaakya speaks this)</legend>
         <div className="flex flex-wrap gap-2">
           {v.knownLanguages.length === 0 && <p className="text-sm text-muted-foreground">Pick known languages first.</p>}
           {v.knownLanguages.map((l) => (
-            <label key={l} className={cn("flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm", v.preferredLanguage === l && "border-primary bg-primary/10 text-primary")}>
+            <label key={l} className={cn("flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium", v.preferredLanguage === l && "border-neel bg-neel-soft text-neel")}>
               <input type="radio" name="preferred" className="accent-[var(--primary)]" checked={v.preferredLanguage === l} onChange={() => set("preferredLanguage", l)} />
               {LANG_LABEL[l]}
             </label>
@@ -170,15 +170,15 @@ export function PatientForm({ patientId, initial }: { patientId?: string; initia
       </Field>
 
       <div className="space-y-1">
-        <label className="flex items-start gap-3 text-sm">
+        <label className="flex items-start gap-3 rounded-xl bg-haldi-soft p-4 text-[15px] text-foreground">
           <Checkbox checked={v.recordingConsent} onCheckedChange={(c) => set("recordingConsent", c === true)} aria-describedby="recordingConsent-err" className="mt-0.5" />
           <span>Patient/caregiver has agreed to voice recordings for therapy review.</span>
         </label>
         {err("recordingConsent")}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={saving}>{saving ? "Saving…" : patientId ? "Save changes" : "Create patient"}</Button>
+      <div className="flex flex-wrap items-center gap-3 border-t pt-5">
+        <Button type="submit" size="lg" disabled={saving}>{saving ? "Saving…" : patientId ? "Save changes" : "Create patient"}</Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
         {patientId && (
           <Dialog>

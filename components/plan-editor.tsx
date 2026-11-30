@@ -70,8 +70,11 @@ export function PlanEditor({ patientId, items, initial }: { patientId: string; i
 
   return (
     <div className="space-y-6">
-      <section className="space-y-4 rounded-xl border bg-card p-4">
-        <h2 className="font-medium">Session settings</h2>
+      <section className="space-y-5 rounded-2xl border bg-card p-5">
+        <div>
+          <h2 className="text-lg font-semibold">Session settings</h2>
+          <p className="text-sm text-muted-foreground">How long each daily call runs and how much help the coach gives.</p>
+        </div>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={v.warmupEnabled} onCheckedChange={(c) => set("warmupEnabled", c === true)} /> Start with warm-up (greeting, counting)
         </label>
@@ -87,7 +90,7 @@ export function PlanEditor({ patientId, items, initial }: { patientId: string; i
           <legend className="text-sm font-medium">Auto-pick difficulty (used when no items are chosen)</legend>
           <div className="flex gap-2">
             {[1, 2, 3].map((d) => (
-              <button key={d} type="button" aria-pressed={v.difficulty === d} onClick={() => set("difficulty", d)} className={cn("rounded-full border px-3 py-1 text-sm", v.difficulty === d ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}>
+              <button key={d} type="button" aria-pressed={v.difficulty === d} onClick={() => set("difficulty", d)} className={cn("h-9 rounded-full border px-4 text-sm font-medium transition-colors", v.difficulty === d ? "border-neel bg-neel text-white dark:text-neel-deep" : "bg-card hover:bg-accent")}>
                 {["Easy", "Medium", "Hard"][d - 1]}
               </button>
             ))}
@@ -95,10 +98,10 @@ export function PlanEditor({ patientId, items, initial }: { patientId: string; i
         </fieldset>
       </section>
 
-      <section className="space-y-3 rounded-xl border bg-card p-4">
+      <section className="space-y-4 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-medium">Items</h2>
+            <h2 className="text-lg font-semibold">Items</h2>
             <p className="text-sm text-muted-foreground">
               {v.itemIds.length ? `${v.itemIds.length} chosen. Sessions draw from these first.` : "None chosen: items are picked automatically by difficulty."}
             </p>
@@ -121,8 +124,8 @@ export function PlanEditor({ patientId, items, initial }: { patientId: string; i
             const on = v.itemIds.includes(i.id);
             return (
               <li key={i.id}>
-                <button type="button" aria-pressed={on} onClick={() => toggle(i.id)} className={cn("flex w-full items-start gap-3 rounded-lg border p-3 text-left transition", on ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-accent/60")}>
-                  <span className="text-3xl leading-none" aria-hidden>{i.imageEmoji}</span>
+                <button type="button" aria-pressed={on} onClick={() => toggle(i.id)} className={cn("flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors", on ? "border-neel bg-neel-soft ring-1 ring-neel" : "hover:bg-accent/60")}>
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-3xl leading-none" aria-hidden>{i.imageEmoji}</span>
                   <span className="min-w-0 flex-1 space-y-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-medium">{i.englishName}</span>
@@ -130,7 +133,7 @@ export function PlanEditor({ patientId, items, initial }: { patientId: string; i
                     </span>
                     {sampleAnswers(i) && <span className="block truncate text-xs text-muted-foreground">{sampleAnswers(i)}</span>}
                     <span className="flex flex-wrap items-center gap-1">
-                      {itemLangs(i).map((l) => <span key={l} className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase">{l}</span>)}
+                      {itemLangs(i).map((l) => <span key={l} className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-semibold">{l}</span>)}
                       {i.needsNativeReview && <ReviewBadge />}
                     </span>
                   </span>
@@ -141,7 +144,9 @@ export function PlanEditor({ patientId, items, initial }: { patientId: string; i
         </ul>
       </section>
 
-      <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save plan"}</Button>
+      <div className="sticky bottom-4 z-10 flex justify-end">
+        <Button size="lg" onClick={save} disabled={saving} className="shadow-lg">{saving ? "Saving…" : "Save plan"}</Button>
+      </div>
     </div>
   );
 }
