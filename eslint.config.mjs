@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/vad/**",
     "lib/generated/**",
+    "mobile/build/**",
+    "mobile/.dart_tool/**",
   ]),
 ]);
 

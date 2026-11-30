@@ -61,6 +61,7 @@ The header chip ("Demo mode: no API keys" / "Live: 3 of 6 APIs") lists each part
 | `pnpm build` / `pnpm start` | production build / serve |
 | `pnpm test` | unit tests: matcher, transliteration, intents, engine, scripts |
 | `pnpm e2e` | scripted demo against a running server (`BASE_URL=http://localhost:3000`); writes demo sessions, reseed afterwards |
+| `pnpm live-check` | small paid check of the Sarvam path against a server started with `SARVAM_API_KEY` (about 8 calls: voice, real speech-to-text through `/turn`, judge) |
 | `pnpm db:seed` | apply migrations and reset demo data |
 | `pnpm db:reset` | drop and recreate the database |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier |
