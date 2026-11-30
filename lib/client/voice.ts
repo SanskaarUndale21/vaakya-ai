@@ -3,18 +3,41 @@
 import type { Lang } from "@/lib/types";
 
 const BROWSER_LANG: Record<Lang, string> = { kn: "kn-IN", hi: "hi-IN", mr: "mr-IN", en: "en-IN" };
-const RATE = 0.85;
+/** Slightly slow for aphasia; browser voices below 0.9 start to sound mechanical. */
+const RATE = 0.9;
+
+/** Neural voices (Edge "Online (Natural)", Chrome "Google") sound human; legacy desktop voices sound robotic. */
+function quality(v: SpeechSynthesisVoice): number {
+  const n = v.name.toLowerCase();
+  let q = 0;
+  if (/natural|neural|online/.test(n)) q += 4;
+  if (n.startsWith("google")) q += 3;
+  if (/female|swara|sapna|aarohi|neerja|heera|kalpana/.test(n)) q += 1; // warm female voices for the coach
+  if (v.localService) q -= 1;
+  return q;
+}
+
+function best(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  return voices.length ? [...voices].sort((a, b) => quality(b) - quality(a))[0] : undefined;
+}
 
 function pickVoice(lang: Lang): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices();
   const tag = BROWSER_LANG[lang].toLowerCase();
+  const by = (f: (l: string) => boolean) => best(voices.filter((v) => f(v.lang.toLowerCase().replace("_", "-"))));
   return (
-    voices.find((v) => v.lang.toLowerCase() === tag) ??
-    voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ??
+    by((l) => l === tag) ??
+    by((l) => l.startsWith(lang)) ??
     // Many machines have no Kannada/Marathi voice; Hindi reads romanized Indian text best.
-    voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ??
-    voices.find((v) => v.lang.toLowerCase() === "en-in")
+    by((l) => l.startsWith("hi")) ??
+    by((l) => l === "en-in")
   );
+}
+
+// Voices load asynchronously in Chrome; touch the list early so the first line gets a good one.
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener?.("voiceschanged", () => window.speechSynthesis.getVoices());
 }
 
 export function speakBrowser(text: string, lang: Lang): Promise<void> {
