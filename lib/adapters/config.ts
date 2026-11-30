@@ -133,5 +133,7 @@ export function providerConfig() {
   return { mode, stt, tts, llm, notices, services } as const;
 }
 
-export const AUDIO_DIR = process.env.AUDIO_STORAGE_DIR ?? "./storage/audio";
-export const TTS_CACHE_DIR = "./storage/tts-cache";
+/** Serverless hosts (Vercel) only allow writes under /tmp; files there are short-lived caches. */
+const STORAGE_ROOT = process.env.VERCEL ? "/tmp/vaakya" : "./storage";
+export const AUDIO_DIR = process.env.AUDIO_STORAGE_DIR?.trim() || `${STORAGE_ROOT}/audio`;
+export const TTS_CACHE_DIR = `${STORAGE_ROOT}/tts-cache`;

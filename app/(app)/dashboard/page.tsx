@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   const now = new Date();
   const done = rows.filter((r) => r.status === "completed").length;
   const attention = rows.filter((r) => r.openFlags > 0 || r.status === "alert").length;
-  const minutes = rows.reduce((a, r) => a + r.minutesThisWeek, 0);
+  const minutes = Math.round(rows.reduce((a, r) => a + r.minutesThisWeek, 0));
   const surname = t.name.replace(/^Dr\.?\s*/, "").split(/\s+/).at(-1);
 
   return (

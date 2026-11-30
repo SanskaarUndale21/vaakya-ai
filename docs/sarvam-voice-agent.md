@@ -4,6 +4,10 @@ The "Call on phone" button on a patient's page rings the caregiver's phone. A Sa
 
 Without these settings the button stays disabled and says what is missing. Nothing else changes.
 
+## Built agent
+
+The agent "Vaakya Speech Practice Coach" was built in the workspace through Sarvam's Voice Agents MCP server (`https://mcp.sarvam.ai/voice-agents`): Kannada, Hindi, Marathi and English, voice Chaitra (conversational) at pace 0.9, the variables below as call inputs, post-call variables `session_outcome` and `medical_question`, a "Practice completed" goal, three gentle silence nudges, voicemail and a 12 minute limit. Its prompt follows the template below in the platform's Persona / Objective / Guidelines / Guardrails structure, with 108 emergency handling and medical-question deflection. Version 1 is committed and is what `SARVAM_AGENT_APP_VERSION=1` dials.
+
 ## 1. Create the agent (platform.sarvam.ai, Voice Agents)
 
 - Languages: Kannada, Hindi, Marathi, English. Slow, warm voice.

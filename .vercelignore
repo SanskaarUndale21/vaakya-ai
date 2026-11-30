@@ -1,0 +1,10 @@
+mobile
+storage
+data
+prisma/*.db
+prisma/*.db-journal
+docs/*.pdf
+.env
+.env.local
+.next
+node_modules
