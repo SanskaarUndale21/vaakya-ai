@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApiError, handle, ok, parse, requireSession } from "@/lib/api";
+import { ApiError, handle, ok, parse, requireCallSession } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { saveAttempt, endSession, saveFlag } from "@/lib/server/persist";
 import { runTurn } from "@/lib/server/turn";
@@ -33,7 +33,7 @@ type ClientAction =
  * uses, persists side effects and returns the client actions in order.
  */
 export const POST = handle(async (req: Request, ctx: RouteContext<"/api/sessions/[id]/events">) => {
-  const { session } = await requireSession((await ctx.params).id);
+  const { session } = await requireCallSession((await ctx.params).id);
   if (!session.engineState) throw new ApiError(409, "not_server_driven", "This session is run by the browser");
 
   let fields: Record<string, unknown>;

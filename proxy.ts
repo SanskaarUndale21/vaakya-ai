@@ -5,7 +5,15 @@ import { NextResponse, type NextRequest } from "next/server";
  * Real verification (signature, ownership) happens in every route and page.
  */
 export function proxy(req: NextRequest) {
-  if (!req.cookies.get("vaakya_session")) {
+  const therapist = req.cookies.get("vaakya_session");
+  const patient = req.cookies.get("vaakya_patient");
+  const path = req.nextUrl.pathname;
+  if (path.startsWith("/patient") && !path.startsWith("/patients")) {
+    return patient ? NextResponse.next() : NextResponse.redirect(new URL("/login?as=patient", req.url));
+  }
+  if (path.startsWith("/call/") && patient) return NextResponse.next();
+  if (!therapist && patient) return NextResponse.redirect(new URL("/patient", req.url));
+  if (!therapist) {
     const url = new URL("/login", req.url);
     url.searchParams.set("next", req.nextUrl.pathname);
     return NextResponse.redirect(url);
@@ -14,5 +22,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/patients/:path*", "/sessions/:path*", "/call/:path*"],
+  matcher: ["/patient", "/patient/:path*", "/dashboard/:path*","/patients/:path*", "/sessions/:path*", "/call/:path*"],
 };

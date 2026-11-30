@@ -46,7 +46,9 @@ export function verifySessionToken(token: string | undefined): string | null {
 }
 
 export async function setSessionCookie(therapistId: string) {
-  (await cookies()).set(SESSION_COOKIE, makeSessionToken(therapistId), {
+  const jar = await cookies();
+  if (jar.get(PATIENT_COOKIE)) jar.delete(PATIENT_COOKIE); // one role per browser
+  jar.set(SESSION_COOKIE, makeSessionToken(therapistId), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -56,7 +58,49 @@ export async function setSessionCookie(therapistId: string) {
 }
 
 export async function clearSessionCookie() {
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  jar.delete(PATIENT_COOKIE);
+}
+
+/**
+ * Patient app login: a separate cookie and a separate signing purpose, so a
+ * patient token can never pass as a therapist token (or the other way round).
+ */
+export const PATIENT_COOKIE = "vaakya_patient";
+
+export function makePatientToken(patientId: string, now = Date.now()) {
+  const payload = `${patientId}.${Math.floor(now / 1000) + MAX_AGE_SEC}`;
+  return `${payload}.${signValue("patient", payload)}`;
+}
+
+export function verifyPatientToken(token: string | undefined, now = Date.now()): string | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [id, exp, sig] = parts;
+  if (!verifyValue("patient", `${id}.${exp}`, sig)) return null;
+  if (Number(exp) < now / 1000) return null;
+  return id;
+}
+
+export async function setPatientCookie(patientId: string) {
+  const jar = await cookies();
+  if (jar.get(SESSION_COOKIE)) jar.delete(SESSION_COOKIE); // one role per browser
+  jar.set(PATIENT_COOKIE, makePatientToken(patientId), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: MAX_AGE_SEC,
+  });
+}
+
+/** The logged-in patient (patient app), or null. */
+export async function currentPatient() {
+  const id = verifyPatientToken((await cookies()).get(PATIENT_COOKIE)?.value);
+  if (!id) return null;
+  return prisma.patient.findUnique({ where: { id } });
 }
 
 /** Browser: signed cookie. Phone app: the same signed token as `Authorization: Bearer <token>`. */

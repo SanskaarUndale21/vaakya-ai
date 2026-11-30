@@ -66,6 +66,10 @@ The header chip ("Demo mode: no API keys" / "Live: 3 of 6 APIs") lists each part
 | `pnpm db:reset` | drop and recreate the database |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier |
 
+## Patient app (web)
+
+Patients and families log in at `/login` → **Patient or family** with the caregiver's phone number and a PIN the therapist sets (demo: `98450 12345` / `1234`, Ramesh Patil). The patient home (`/patient`) has a big **Start today's practice** button (the same call screen, limited to their own record), a **Call Vaakya on the phone** card that dials the practice line (`SARVAM_AGENT_PHONE_NUMBER`, answered by the Sarvam voice agent), practice days this week, a streak and the last five sessions with gentle labels instead of scores. Patients cannot open the dashboard, plans, reviews or other patients. `pnpm tsx scripts/patient-check.ts` checks these rules against a running server.
+
 ## Phone app
 
 A Flutter app for the caregiver's phone lives in [`mobile/`](mobile/README.md). It runs the same practice call against this backend: the server runs the session engine and the phone only plays audio, shows the picture and records answers.

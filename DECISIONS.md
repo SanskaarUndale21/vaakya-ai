@@ -52,6 +52,7 @@ Choices made where the spec was ambiguous or where the stack had to bend.
 - Marathi naming prompt "He kaay aahe?" added alongside the spec's Kannada "Idu yenu?".
 
 ## Access
+- **Patient app login** is phone number plus a 4 to 6 digit PIN (`Patient.pinHash`, bcrypt), not email and password: caregivers already know the phone, and a PIN is easy for older users. It uses its own cookie (`vaakya_patient`) signed with a separate purpose, so a patient token can never pass as a therapist token. Call-flow routes accept the owning therapist or that patient only (`requireCallAccess`); everything else stays therapist-only. Logging in as one role clears the other cookie.
 - The call screen requires the therapist login. In the demo the therapist's browser runs the call; a caregiver-facing link with its own token is future work.
 
 ## Seed

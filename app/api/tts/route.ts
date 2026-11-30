@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { handle, ok, parse, readJson, requireTherapist } from "@/lib/api";
+import { ApiError, handle, ok, parse, readJson } from "@/lib/api";
+import { currentPatient, currentTherapist } from "@/lib/auth";
 import { providerConfig } from "@/lib/adapters/config";
 import { getTTS, synthesizeCached } from "@/lib/adapters/tts";
 import { LANGS } from "@/lib/types";
@@ -7,7 +8,7 @@ import { LANGS } from "@/lib/types";
 const Body = z.object({ text: z.string().min(1).max(1000), lang: z.enum(LANGS) });
 
 export const POST = handle(async (req: Request) => {
-  await requireTherapist();
+  if (!(await currentTherapist()) && !(await currentPatient())) throw new ApiError(401, "unauthorized", "Please log in");
   const { text, lang } = parse(Body, await readJson(req));
   const tts = getTTS(providerConfig().tts);
   if (!tts) return ok({ useBrowserTTS: true });

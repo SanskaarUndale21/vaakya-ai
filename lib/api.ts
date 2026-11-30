@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import type { z } from "zod";
-import { currentTherapist } from "./auth";
+import { currentPatient, currentTherapist } from "./auth";
 import { prisma } from "./db";
 
 export class ApiError extends Error {
@@ -53,6 +53,28 @@ export async function requirePatient(patientId: string) {
   const patient = await prisma.patient.findFirst({ where: { id: patientId, therapistId: t.id } });
   if (!patient) throw new ApiError(404, "not_found", "Patient not found");
   return { therapist: t, patient };
+}
+
+/** Call-flow access: the owning therapist, or the logged-in patient for their own record only. */
+export async function requireCallAccess(patientId: string) {
+  const t = await currentTherapist();
+  if (t) {
+    const patient = await prisma.patient.findFirst({ where: { id: patientId, therapistId: t.id } });
+    if (!patient) throw new ApiError(404, "not_found", "Patient not found");
+    return { patient };
+  }
+  const p = await currentPatient();
+  if (!p) throw new ApiError(401, "unauthorized", "Please log in");
+  if (p.id !== patientId) throw new ApiError(403, "forbidden", "Not your practice");
+  return { patient: p };
+}
+
+/** Session-level call routes (turn, attempts, flags, end, events). */
+export async function requireCallSession(sessionId: string) {
+  const session = await prisma.session.findUnique({ where: { id: sessionId }, include: { patient: true } });
+  if (!session) throw new ApiError(404, "not_found", "Session not found");
+  await requireCallAccess(session.patientId);
+  return { session };
 }
 
 export async function requireSession(sessionId: string) {

@@ -190,6 +190,7 @@ async function main() {
     });
   }
 
+  const demoPin = await bcrypt.hash("1234", 10); // patient app PIN for every demo patient
   const therapist = await prisma.therapist.create({
     data: { name: "Dr. Ananya Rao", email: "demo@vaakya.ai", password: await bcrypt.hash("vaakya123", 10) },
   });
@@ -202,7 +203,7 @@ async function main() {
     data: {
       therapistId: therapist.id, name: "Ramesh Patil", honorificName: "Ramesh avare", age: 64,
       knownLanguages: JSON.stringify(["kn", "hi", "mr"]), preferredLanguage: "kn",
-      caregiverName: "Sunita (daughter)", caregiverPhone: "+91 98450 12345", callTime: "10:00",
+      caregiverName: "Sunita (daughter)", caregiverPhone: "+91 98450 12345", callTime: "10:00", pinHash: demoPin,
       notes: "Left MCA stroke, 4 months post. Broca-type aphasia. Belagavi. Good comprehension.",
       recordingConsent: true,
       plan: { create: { ...defaultPlan, difficulty: 2, itemIds: "[]" } },
@@ -212,7 +213,7 @@ async function main() {
     data: {
       therapistId: therapist.id, name: "Kamala Devi", honorificName: "Kamala ji", age: 71,
       knownLanguages: JSON.stringify(["hi", "en"]), preferredLanguage: "hi",
-      caregiverName: "Raj (son)", caregiverPhone: "+91 98220 55555", callTime: "11:30",
+      caregiverName: "Raj (son)", caregiverPhone: "+91 98220 55555", callTime: "11:30", pinHash: demoPin,
       notes: "Anomic aphasia, mild. Enjoys talking about cooking.", recordingConsent: true,
       plan: { create: { ...defaultPlan, itemIds: "[]" } },
     },
@@ -221,7 +222,7 @@ async function main() {
     data: {
       therapistId: therapist.id, name: "Vithal Jadhav", honorificName: "Vithal ji", age: 58,
       knownLanguages: JSON.stringify(["mr", "hi"]), preferredLanguage: "mr",
-      caregiverName: "Lata (wife)", caregiverPhone: "+91 99700 11111", callTime: "09:30",
+      caregiverName: "Lata (wife)", caregiverPhone: "+91 99700 11111", callTime: "09:30", pinHash: demoPin,
       notes: "New referral. Assessment pending.", recordingConsent: true,
       plan: { create: { ...defaultPlan, itemIds: "[]" } },
     },

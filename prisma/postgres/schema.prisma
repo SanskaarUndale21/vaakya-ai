@@ -31,6 +31,8 @@ model Patient {
   callTime          String
   notes             String?
   recordingConsent  Boolean   @default(false)
+  /// bcrypt hash of the patient app PIN; null means the patient app login is off
+  pinHash           String?
   plan              Plan?
   sessions          Session[]
   flags             Flag[]

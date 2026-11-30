@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApiError, handle, ok, parse, requireSession } from "@/lib/api";
+import { ApiError, handle, ok, parse, requireCallSession } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { toCatalogItem } from "@/lib/server/items";
 import { runTurn } from "@/lib/server/turn";
@@ -20,7 +20,7 @@ const Context = z.object({
  * engine knows what the coach said and how the item ended.
  */
 export const POST = handle(async (req: Request, ctx: RouteContext<"/api/sessions/[id]/turn">) => {
-  const { session } = await requireSession((await ctx.params).id);
+  const { session } = await requireCallSession((await ctx.params).id);
   if (session.status !== "in_progress") throw new ApiError(409, "session_closed", "Session already ended");
 
   const form = await req.formData().catch(() => {

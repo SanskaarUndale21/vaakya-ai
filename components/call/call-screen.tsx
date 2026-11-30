@@ -46,11 +46,14 @@ export function CallScreen({
   demoMode: demoInitially,
   sttProvider,
   notices,
+  backHref = "/dashboard",
 }: {
   patient: PatientProps;
   demoMode: boolean;
   sttProvider: string;
   notices: string[];
+  /** Where "back" goes: the therapist dashboard or the patient home. */
+  backHref?: string;
 }) {
   const [screen, setScreen] = useState<Screen>("pre");
   const [mode, setMode] = useState<Mode>("idle");
@@ -317,7 +320,7 @@ export function CallScreen({
             {patient.caregiverName ?? "Caregiver"}: {patient.caregiverPhone}
           </a>
         )}
-        <Link href="/dashboard" className="text-lg underline opacity-80">Back to dashboard</Link>
+        <Link href={backHref} className="text-lg underline opacity-80">Back</Link>
       </main>
     );
   }
@@ -327,8 +330,8 @@ export function CallScreen({
   return (
     <main className="flex min-h-dvh w-full flex-col bg-background text-[28px]">
       <header className="flex h-14 items-center justify-between border-b bg-card px-4 text-base">
-        <Link href="/dashboard" className="inline-flex items-center gap-1 rounded-md font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-          <ChevronLeft className="size-5" aria-hidden /> Dashboard
+        <Link href={backHref} className="inline-flex items-center gap-1 rounded-md font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <ChevronLeft className="size-5" aria-hidden /> {backHref === "/patient" ? "Home" : "Dashboard"}
         </Link>
         <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
           <span aria-hidden className={cn("size-2 rounded-full", demoMode ? "bg-haldi" : "bg-ok")} />
@@ -385,7 +388,7 @@ export function CallScreen({
             <span className="flex size-44 items-center justify-center rounded-full bg-haldi-soft text-8xl" aria-hidden>🌼</span>
             <h1 className="text-6xl font-semibold">Well done!</h1>
             <p className="text-[28px] leading-snug">Practice saved. {correct} {correct === 1 ? "word" : "words"} named correctly.</p>
-            <Link href="/dashboard" className="flex min-h-24 w-full items-center justify-center rounded-full bg-neel font-display text-4xl font-semibold text-white dark:text-neel-deep">
+            <Link href={backHref} className="flex min-h-24 w-full items-center justify-center rounded-full bg-neel font-display text-4xl font-semibold text-white dark:text-neel-deep">
               Close
             </Link>
           </section>
