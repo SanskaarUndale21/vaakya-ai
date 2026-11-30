@@ -19,7 +19,7 @@ const BCP47: Record<Lang, string> = { kn: "kn-IN", hi: "hi-IN", mr: "mr-IN", en:
 
 export class SarvamTTS implements TextToSpeech {
   readonly name = "sarvam" as const;
-  readonly voice = process.env.SARVAM_TTS_SPEAKER ?? "priya";
+  readonly voice = process.env.SARVAM_TTS_SPEAKER?.trim() || "priya";
   async synthesize(text: string, lang: Lang): Promise<TtsAudio> {
     const res = await fetch("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
@@ -41,28 +41,8 @@ export class SarvamTTS implements TextToSpeech {
   }
 }
 
-export class ElevenLabsTTS implements TextToSpeech {
-  readonly name = "elevenlabs" as const;
-  readonly voice = process.env.ELEVENLABS_VOICE_ID ?? "21m00Tcm4TlvDq8ikWAM";
-  async synthesize(text: string): Promise<TtsAudio> {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${this.voice}?output_format=mp3_44100_128`, {
-      method: "POST",
-      headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text,
-        model_id: "eleven_multilingual_v2",
-        voice_settings: { stability: 0.6, similarity_boost: 0.75, speed: SPEAKING_RATE },
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) throw new Error(`ElevenLabs TTS ${res.status}`);
-    return { audio: Buffer.from(await res.arrayBuffer()), mime: "audio/mpeg" };
-  }
-}
-
 export function getTTS(provider: TtsProvider): TextToSpeech | null {
   if (provider === "sarvam") return new SarvamTTS();
-  if (provider === "elevenlabs") return new ElevenLabsTTS();
   return null; // browser speechSynthesis
 }
 

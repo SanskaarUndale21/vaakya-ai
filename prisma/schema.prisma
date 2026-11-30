@@ -76,6 +76,12 @@ model Session {
   language      String
   /// Engine state JSON when the server drives the session (mobile app, future telephony).
   engineState   String?
+  /// "web", "app" or "phone" (Sarvam voice agent call).
+  channel       String    @default("web")
+  /// Sarvam outbound attempt id for phone calls.
+  callId        String?
+  /// Phone calls: JSON {transcript:[{role,text}], variables, status, failureReason}.
+  callData      String?
   attempts      Attempt[]
   flags         Flag[]
 }

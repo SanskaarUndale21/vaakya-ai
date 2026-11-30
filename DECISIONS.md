@@ -9,12 +9,15 @@ Choices made where the spec was ambiguous or where the stack had to bend.
 - **`DATABASE_URL="file:./prisma/dev.db"`** instead of `file:./dev.db`. With driver adapters the path resolves from the project root, so the explicit `prisma/` keeps the file where the spec wants it. Code falls back to this value when no `.env` exists, so a fresh clone works without copying `.env.example`.
 - **shadcn/ui on the Radix base, "nova" preset**, recoloured to deep teal on warm off-white. Zod 4, Vitest 5, Recharts 3.
 
-## Naming
+## Providers
 - Providers are auto-detected from the keys present (no key, no call; that service falls back), matching the hackathon rule that the app must start with no keys. `*_PROVIDER` vars only override.
-- The LLM adapter is `AnthropicLLM`, selected automatically when its key is set (or with `LLM_PROVIDER=anthropic`) (the spec used the product name). Project rule: that product name must not appear in code, commits or docs, so the model id is read from the `LLM_MODEL` env var (set it to the Sonnet 5.5 model id from section 3 of the spec). Without it the LLM provider falls back to mock with a notice.
-- The LLM judge uses structured JSON output, low effort, a 3 s timeout, no retries, and server-side refusal fallbacks. Any failure keeps the rules verdict.
+- **Sarvam only.** One `SARVAM_API_KEY` drives speech-to-text, voice and the answer judge (`sarvam-105b` via `/v1/chat/completions`, JSON mode, reasoning off, 5 s timeout, no retries). Indic-first models for an Indic-language product, one vendor, one bill. Any judge failure keeps the rules verdict.
+- **Wispr Flow** is an optional speech-to-text (`WISPR_API_KEY`). Its REST API wants base64 16 kHz WAV, so clients record 16 kHz mono WAV (web: decode and resample with OfflineAudioContext; Flutter: `AudioEncoder.wav`). Trade-off: Wispr is a dictation engine that may tidy disfluencies, which can hide partial attempts, so Sarvam stays the default.
+- **Phone calls** use Sarvam Voice Agents (Instant Outbound API) instead of our own media-stream bridge: Sarvam runs the live conversation, we send the day's items as agent variables and score the transcript from the result webhook with the same matcher and safety rules. Unanswered items are `skipped`, not wrong. The webhook is authenticated by an HMAC token in its URL because Sarvam does not sign webhooks.
+- **Supabase is optional.** `SUPABASE_DB_URL` switches Prisma to a Postgres client generated from the same schema (`scripts/gen-pg-schema.mjs`, `prisma.postgres.config.ts`, migrations in `prisma/postgres/migrations`). `SUPABASE_URL` plus the service-role key moves recordings to a private Storage bucket over its REST API. Without them: local SQLite and disk, so the no-keys start rule holds.
 
 ## Data model additions
+- `Session.channel` (`web`, `app`, `phone`), `Session.callId` (Sarvam attempt id) and `Session.callData` (phone-call transcript and status as JSON).
 - `Item.englishName`: needed for the judge prompt, dashboard labels and reports.
 - `Patient.recordingConsent`: the consent checkbox (section 13). Audio is only stored when it is true.
 - Cascade deletes on child rows so "Delete all patient data" is one delete plus audio cleanup.
@@ -39,8 +42,7 @@ Choices made where the spec was ambiguous or where the stack had to bend.
 
 ## Speech
 - Sarvam STT uses `saaras:v4` in `codemix` mode, with `language_code=unknown` when the patient knows more than one language. Sarvam returns no per-utterance confidence; `language_probability` is used when present.
-- Whisper uses `whisper-1` with `verbose_json`; confidence = exp(mean segment `avg_logprob`).
-- Sarvam TTS `bulbul:v3`, speaker `priya`, pace 0.85; ElevenLabs `eleven_multilingual_v2`, speed 0.85. Both cached on disk by hash.
+- Sarvam TTS `bulbul:v3`, speaker `priya`, pace 0.85, cached on disk by hash.
 - VAD: Silero via `@ricky0123/vad-web` with `redemptionMs` 2500, assets copied to `public/vad` on install (no CDN). Falls back to an energy-threshold VAD.
 - A provider whose key is missing silently drops to mock/browser, with a notice on the call screen.
 - In mock mode the 12 demo buttons include **Say yes** and **Say no**, which the spec's list lacked but the consent and fatigue questions need.

@@ -142,7 +142,7 @@ class Api {
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
     req.fields.addAll(fields);
     if (audio != null) {
-      req.files.add(await http.MultipartFile.fromPath('audio', audio.path, filename: 'turn.m4a'));
+      req.files.add(await http.MultipartFile.fromPath('audio', audio.path, filename: 'turn.wav'));
     }
     final streamed = await _client.send(req).timeout(const Duration(seconds: 30));
     final j = await _decode(await http.Response.fromStream(streamed)) as Map<String, dynamic>;

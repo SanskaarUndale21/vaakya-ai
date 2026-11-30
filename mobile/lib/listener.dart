@@ -27,9 +27,9 @@ class AnswerListener {
   Future<Utterance?> listen(int timeoutSec, {void Function()? onSpeechStart}) async {
     await cancel();
     final dir = await getTemporaryDirectory();
-    final path = '${dir.path}/turn_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    final path = '${dir.path}/turn_${DateTime.now().millisecondsSinceEpoch}.wav';
     await _rec.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc, sampleRate: 16000, numChannels: 1, echoCancel: true, noiseSuppress: true),
+      const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000, numChannels: 1, echoCancel: true, noiseSuppress: true),
       path: path,
     );
     final done = Completer<Utterance?>();

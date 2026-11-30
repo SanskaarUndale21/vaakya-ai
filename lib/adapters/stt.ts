@@ -6,7 +6,8 @@ export type SttResult = { transcript: string; confidence?: number; language?: st
 
 export interface SpeechToText {
   readonly name: SttProvider;
-  transcribe(audio: Buffer, mime: string, preferred: Lang, known: Lang[]): Promise<SttResult>;
+  /** hints: words we expect for the current item (accepted answers), used as vocabulary context. */
+  transcribe(audio: Buffer, mime: string, preferred: Lang, known: Lang[], hints?: string[]): Promise<SttResult>;
 }
 
 const STT_TIMEOUT_MS = 8000;
@@ -14,7 +15,7 @@ const BCP47: Record<Lang, string> = { kn: "kn-IN", hi: "hi-IN", mr: "mr-IN", en:
 
 function fileFrom(audio: Buffer, mime: string) {
   const ext = mime.includes("ogg") ? "ogg" : mime.includes("wav") ? "wav" : mime.includes("mp4") ? "m4a" : "webm";
-  return new File([new Uint8Array(audio)], `turn.${ext}`, { type: mime || "audio/webm" });
+  return new File([new Uint8Array(audio)], `turn.${ext}`, { type: mime || "audio/wav" });
 }
 
 /** Sarvam saaras: Indian languages with a code-mix mode, which is exactly how patients speak. */
@@ -44,31 +45,33 @@ export class SarvamSTT implements SpeechToText {
   }
 }
 
-/** OpenAI Whisper. verbose_json gives per-segment avg_logprob, which we turn into a 0..1 confidence. */
-export class WhisperSTT implements SpeechToText {
-  readonly name = "whisper" as const;
-  async transcribe(audio: Buffer, mime: string, preferred: Lang, known: Lang[]): Promise<SttResult> {
-    const fd = new FormData();
-    fd.append("file", fileFrom(audio, mime));
-    fd.append("model", "whisper-1");
-    fd.append("response_format", "verbose_json");
-    if (known.length === 1) fd.append("language", preferred);
-    const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+/**
+ * Wispr Flow Voice API (REST, whole clip). Takes base64 16 kHz WAV only, so the web and phone
+ * clients record 16 kHz mono WAV. The current item's accepted answers go in as dictionary context,
+ * which nudges recognition toward the words we are listening for.
+ */
+export class WisprSTT implements SpeechToText {
+  readonly name = "wispr" as const;
+  async transcribe(audio: Buffer, mime: string, _preferred: Lang, known: Lang[], hints: string[] = []): Promise<SttResult> {
+    if (!mime.includes("wav")) throw new Error("Wispr Flow needs 16 kHz WAV audio");
+    const res = await fetch("https://platform-api.wisprflow.ai/api/v1/dash/api", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY ?? ""}` },
-      body: fd,
+      headers: { Authorization: `Bearer ${process.env.WISPR_API_KEY ?? ""}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        audio: audio.toString("base64"),
+        language: known,
+        context: { app: { name: "Vaakya.ai", type: "other" }, dictionary_context: hints.slice(0, 50) },
+      }),
       signal: AbortSignal.timeout(STT_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`Whisper STT ${res.status}`);
-    const json = (await res.json()) as { text?: string; language?: string; segments?: { avg_logprob: number }[] };
-    const segs = json.segments ?? [];
-    const confidence = segs.length ? Math.exp(segs.reduce((s, x) => s + x.avg_logprob, 0) / segs.length) : undefined;
-    return { transcript: json.text ?? "", confidence, language: json.language };
+    if (!res.ok) throw new Error(`Wispr STT ${res.status}`);
+    const json = (await res.json()) as { text?: string; detected_language?: string | null };
+    return { transcript: json.text ?? "", language: json.detected_language?.slice(0, 2) ?? undefined };
   }
 }
 
 export function getSTT(provider: SttProvider): SpeechToText | null {
   if (provider === "sarvam") return new SarvamSTT();
-  if (provider === "whisper") return new WhisperSTT();
+  if (provider === "wispr") return new WisprSTT();
   return null; // mock and browser transcripts arrive as text from the client
 }

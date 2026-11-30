@@ -8,6 +8,8 @@
  * first; if it fails to load we fall back to a simple energy threshold.
  */
 
+import { toWav16k } from "./wav";
+
 export const END_OF_SPEECH_MS = 2500;
 
 type VadEvents = { onSpeechStart: () => void; onSpeechEnd: () => void };
@@ -152,10 +154,13 @@ export class Listener {
         done = true;
         clearTimeout(timer);
         await this.vad.stop();
-        rec.onstop = () => {
+        rec.onstop = async () => {
           if (!speech) return resolve(null);
           const type = rec.mimeType || "audio/webm";
-          resolve({ blob: new Blob(chunks, { type }), mime: type, latencyMs: latency });
+          const raw = new Blob(chunks, { type });
+          // 16 kHz WAV for every STT provider; keep the original if the browser cannot decode it.
+          const wav = await toWav16k(raw);
+          resolve(wav ? { blob: wav, mime: "audio/wav", latencyMs: latency } : { blob: raw, mime: type, latencyMs: latency });
         };
         if (rec.state !== "inactive") rec.stop();
         else rec.onstop(new Event("stop"));

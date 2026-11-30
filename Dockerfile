@@ -10,7 +10,7 @@ RUN corepack enable
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts prisma.postgres.config.ts ./
 COPY prisma ./prisma
 COPY scripts ./scripts
 RUN CI=true pnpm install --frozen-lockfile
@@ -24,5 +24,6 @@ ENV NODE_ENV=production \
     PORT=3000
 EXPOSE 3000
 
-# Apply migrations, seed demo data only on first start, then serve.
-CMD ["sh", "-c", "mkdir -p /app/data && pnpm prisma migrate deploy && pnpm tsx prisma/seed.ts --if-empty && pnpm next start -H 0.0.0.0 -p 3000"]
+# Apply migrations (Supabase Postgres if SUPABASE_DB_URL is set, else local SQLite),
+# seed demo data only on first start, then serve.
+CMD ["sh", "-c", "mkdir -p /app/data && if [ -n \"$SUPABASE_DB_URL\" ]; then pnpm db:pg:deploy; else pnpm prisma migrate deploy; fi && pnpm tsx prisma/seed.ts --if-empty && pnpm next start -H 0.0.0.0 -p 3000"]

@@ -25,6 +25,6 @@ Record the screen at http://localhost:3000 after `docker compose up --build`. Sp
 - Override one score, open **Weekly report**, show it counted. Click **Print / Save as PDF**.
 
 **2:45 to 3:00 · Close**
-"It also runs as a Flutter phone app for the caregiver. Works with Sarvam, Whisper and ElevenLabs when keys are set, and fully in demo mode without them. Vaakya.ai: daily speech practice, in their own language."
+"It also runs as a Flutter phone app for the caregiver. With one Sarvam key it listens, speaks and judges answers live, and it can ring the caregiver's real phone through a Sarvam voice agent. Supabase is optional. With no keys at all it runs fully in demo mode on local storage, and the header chip shows exactly that. Vaakya.ai: daily speech practice, in their own language."
 
 Tip: before recording, reset the demo data with `docker compose exec web pnpm tsx prisma/seed.ts`.

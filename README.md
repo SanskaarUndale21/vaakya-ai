@@ -34,18 +34,24 @@ Just add keys. Each key that is set is detected and used; each one that is not s
 
 ```bash
 cp .env.example .env
-# fill in whichever keys you have, e.g.
-# SARVAM_API_KEY=...   ANTHROPIC_API_KEY=...  LLM_MODEL=<model id>
-pnpm dev                     # or: docker compose up --build (reads .env too)
+# SARVAM_API_KEY=...       one key: speech-to-text, voice and answer judge
+pnpm dev                   # or: docker compose up --build (reads .env too)
 ```
 
-| Service | Key set | Key not set |
+| Part | Set | Not set (fallback) |
 |---|---|---|
-| Speech to text | `SARVAM_API_KEY` (Saaras), else `OPENAI_API_KEY` (Whisper): live microphone | demo answer buttons |
-| Voice | `SARVAM_API_KEY` (Bulbul), else `ELEVENLABS_API_KEY` | browser voice |
-| Answer judge | `ANTHROPIC_API_KEY` + `LLM_MODEL` | rules-only scoring |
+| Speech to text | `SARVAM_API_KEY` (Saaras v4, code-mix) or `WISPR_API_KEY` (Wispr Flow) | demo answer buttons |
+| Voice | `SARVAM_API_KEY` (Bulbul v3, slow pace) | browser voice |
+| Answer judge | `SARVAM_API_KEY` (`sarvam-105b`, only for undecided answers) | rules-only scoring |
+| Real phone calls | `SARVAM_AGENT_*` settings, see [`docs/sarvam-voice-agent.md`](docs/sarvam-voice-agent.md) | "Call on phone" disabled; web and app calls still work |
+| Database | `SUPABASE_DB_URL` (Supabase Postgres) | local SQLite file |
+| Recordings | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (private Storage bucket) | local disk |
 
-The header chip ("Demo mode: no API keys" / "Live: 2 of 3 APIs") shows which services are live and which key is missing; the call screen shows the same notice. Optional overrides: `STT_PROVIDER`, `TTS_PROVIDER`, `LLM_PROVIDER`, and `VAAKYA_MODE=mock` to keep demo buttons even with keys. Keys are used only in server route handlers. The microphone needs `localhost` or HTTPS.
+The header chip ("Demo mode: no API keys" / "Live: 3 of 6 APIs") lists each part, live or fallback, and which setting is missing; the call screen shows the same notice. Optional overrides: `STT_PROVIDER` (`sarvam`, `wispr`, `browser`, `mock`), `TTS_PROVIDER`, `LLM_PROVIDER`, and `VAAKYA_MODE=mock` to keep demo buttons even with keys. Keys are used only on the server. The microphone needs `localhost` or HTTPS.
+
+**Wispr Flow** takes 16 kHz WAV only, so the web call and the phone app record 16 kHz mono WAV for every provider. The current item's accepted answers are passed as Wispr dictionary context.
+
+**Supabase:** set `SUPABASE_DB_URL` (Project Settings, Database, connection string; session pooler or direct, port 5432). Docker then runs `pnpm db:pg:deploy` (Postgres migrations in `prisma/postgres/`) and seeds on first start. Without Docker: `pnpm db:pg:deploy && pnpm tsx prisma/seed.ts`. The Postgres schema is generated from `prisma/schema.prisma` by `scripts/gen-pg-schema.mjs`, so both stay identical.
 
 ## Scripts
 
@@ -107,7 +113,7 @@ The engine is UI-free. The call screen only executes its actions (`speak`, `show
 
 ## Future work (out of scope)
 
-- Real phone calls (Exotel / Twilio media streams via `TelephonyTransport`) and a scheduler for daily call times.
+- A scheduler that places the daily phone call at each patient's call time (calls are placed on demand today).
 - Real authentication, caregiver links, multi-clinic tenancy, payments, mobile apps.
 - Native-speaker review of every translation and script line (all items carry `needsNativeReview`).
 

@@ -99,7 +99,7 @@ export function CallScreen({
     if (it) fd.append("itemId", it.id);
     fd.append("hintLevel", String(engine.current?.item.hintLevel ?? 0));
     for (const [k, v] of Object.entries(fields)) fd.append(k, v);
-    if (audio) fd.append("audio", audio, "turn.webm");
+    if (audio) fd.append("audio", audio, audio.type.includes("wav") ? "turn.wav" : "turn.webm");
     const res = await fetch(`/api/sessions/${sessionId.current}/turn`, { method: "POST", body: fd });
     if (!res.ok) throw new Error(`turn ${res.status}`);
     return res.json();

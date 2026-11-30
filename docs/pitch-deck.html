@@ -123,11 +123,12 @@
   <h2>Every outside service sits behind an adapter with a working fallback</h2>
   <table>
     <tr><th>Need</th><th>Service we use</th><th>If it gets costly or stops working</th></tr>
-    <tr><td>Speech to text (Indian languages, code-mixed)</td><td>Sarvam AI speech-to-text (saaras, code-mix mode); OpenAI Whisper as the alternative</td><td>Switch provider by one setting. After two failures in a call, the app switches that call to on-device / browser recognition and shows a notice. Long term: self-hosted open models.</td></tr>
-    <tr><td>Text to speech</td><td>Sarvam AI (bulbul) or ElevenLabs; phone or browser voice in demo mode</td><td>Spoken lines are fixed templates, so audio is cached on disk and generated once. Falls back silently to the device's own voice.</td></tr>
-    <tr><td>Judging unclear answers</td><td>An LLM (Anthropic API), only for rare undecided answers</td><td>Optional. Without it, the deterministic rules score everything. Cost per session is a few short calls at most.</td></tr>
+    <tr><td>Speech to text (Indian languages, code-mixed)</td><td>Sarvam AI speech-to-text (saaras, code-mix mode); Wispr Flow as the alternative</td><td>Switch provider by one setting. After two failures in a call, the app switches that call to on-device / browser recognition and shows a notice. Long term: self-hosted open models.</td></tr>
+    <tr><td>Text to speech</td><td>Sarvam AI (bulbul); phone or browser voice in demo mode</td><td>Spoken lines are fixed templates, so audio is cached on disk and generated once. Falls back silently to the device's own voice.</td></tr>
+    <tr><td>Judging unclear answers</td><td>Sarvam chat model (sarvam-105b), only for rare undecided answers</td><td>Optional. Without it, the deterministic rules score everything. Cost per session is a few short calls at most.</td></tr>
+    <tr><td>Real phone calls</td><td>Sarvam Voice Agents (outbound call, results by webhook)</td><td>Optional. Web call and phone app work without it; the telephony carrier can be swapped inside Sarvam (Exotel, Twilio, Plivo).</td></tr>
     <tr><td>Voice activity detection</td><td>Silero VAD running in the browser, files served by us</td><td>Falls back to our own energy-threshold detector. No cloud needed.</td></tr>
-    <tr><td>Hosting and data</td><td>One Docker container, SQLite database, recordings on our own disk</td><td>No paid database needed. Moves to managed Postgres later with a one-line Prisma change.</td></tr>
+    <tr><td>Hosting and data</td><td>One Docker container; Supabase (Postgres + Storage) when configured, else SQLite and local disk</td><td>Supabase is optional: without it everything stays local, so no paid database is required.</td></tr>
   </table>
   <p style="margin-top:10px;font-size:14pt">The whole product runs with no API keys in demo mode, so a provider outage never stops the therapist dashboard or the safety features.</p>
   <div class="foot"><span>Vaakya.ai</span><span>Dependencies and risk</span></div>
@@ -164,7 +165,7 @@
   <h2>A working prototype you can start with one command</h2>
   <div class="grid g3">
     <div class="card"><h3>Therapist dashboard</h3><ul><li>Patients, languages, today's status, 7-day trend</li><li>Plan editor with item picker</li><li>Session review with transcripts, recordings, score overrides</li><li>Printable weekly report</li><li>Red safety banner until resolved</li></ul></div>
-    <div class="card"><h3>Patient call</h3><ul><li>Web call screen and a Flutter phone app</li><li>Kannada, Hindi, Marathi, English</li><li>50 seeded practice items</li><li>Demo controls to show every path without a microphone</li><li>Live mode with Sarvam, Whisper, ElevenLabs</li></ul></div>
+    <div class="card"><h3>Patient call</h3><ul><li>Web call screen and a Flutter phone app</li><li>Kannada, Hindi, Marathi, English</li><li>50 seeded practice items</li><li>Demo controls to show every path without a microphone</li><li>Live mode with one Sarvam key; real phone calls via Sarvam voice agents</li></ul></div>
     <div class="card"><h3>Engineering</h3><ul><li>Pure, tested session state machine</li><li>103 unit tests plus an end-to-end script</li><li>docker compose up, no keys, no .env</li><li>Privacy: random file names, owner-only audio, one-click delete of all patient data</li></ul></div>
   </div>
   <p style="margin-top:18px"><span class="tag">Next at the finale</span> real phone-line calls, native-speaker reviewed content, caregiver links without therapist login, and a pilot with partner clinics.</p>

@@ -4,10 +4,12 @@ import { AlertTriangle, FileText, Pencil, Phone } from "lucide-react";
 import { LangChips } from "@/components/badges";
 import { AccuracyTrend, HintBars } from "@/components/charts/charts";
 import { FlagList } from "@/components/flag-list";
+import { PhoneCallButton } from "@/components/phone-call-button";
 import { PlanEditor } from "@/components/plan-editor";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { callingConfig } from "@/lib/adapters/config";
 import { currentTherapist } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parseIds, toCatalogItem } from "@/lib/server/items";
@@ -38,6 +40,7 @@ export default async function PatientPage(props: PageProps<"/patients/[id]">) {
     },
   });
   if (!patient) notFound();
+  const calling = callingConfig();
   const items = (await prisma.item.findMany({ orderBy: [{ type: "asc" }, { difficulty: "asc" }] })).map(toCatalogItem);
   const sessions = patient.sessions as (SessionLike & (typeof patient.sessions)[number])[];
 
@@ -74,6 +77,11 @@ export default async function PatientPage(props: PageProps<"/patients/[id]">) {
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><Link href={`/patients/${patient.id}/edit`}><Pencil className="size-4" aria-hidden /> Edit</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href={`/patients/${patient.id}/report?week=${isoWeek(new Date())}`}><FileText className="size-4" aria-hidden /> Weekly report</Link></Button>
+          <PhoneCallButton
+            patientId={patient.id}
+            enabled={calling.enabled && Boolean(patient.caregiverPhone)}
+            reason={calling.enabled ? "Add a caregiver phone number first" : `Phone calls need Sarvam voice agent settings: ${calling.missing.join(", ")}`}
+          />
           <Button asChild size="sm"><Link href={`/call/${patient.id}`}><Phone className="size-4" aria-hidden /> Start call</Link></Button>
         </div>
       </div>

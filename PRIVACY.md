@@ -13,7 +13,9 @@ Vaakya.ai handles voice recordings and health-adjacent data of stroke survivors.
 
 ## What leaves the machine
 - **Mock mode (default):** nothing. No API keys, no network calls, browser voice only.
-- **Live mode:** the current turn's audio goes to the configured speech-to-text provider (Sarvam or OpenAI), coach lines go to the configured TTS provider (Sarvam or ElevenLabs), and only undecided answers or unusual utterances (plus the target word list) go to the LLM provider (Anthropic). API keys stay on the server; the browser never sees them.
+- **Live mode:** the current turn's audio goes to Sarvam (or Wispr Flow if chosen) for speech-to-text, coach lines go to Sarvam for voice, and only undecided answers or unusual utterances (plus the target word list) go to Sarvam's chat model. API keys stay on the server; the browser never sees them.
+- **Phone calls:** the caregiver's phone number, the patient's honorific name and the day's practice items go to Sarvam Voice Agents, which places the call; Sarvam returns the call transcript to our webhook.
+- **Supabase (optional):** when configured, the database and recordings live in your Supabase project instead of this machine. Recordings go to a private bucket and are only served through the owner-checked `/api/audio` route.
 - The VAD model and onnxruntime files are served from our own origin (`/vad`), not a CDN.
 - No analytics, trackers or third-party scripts.
 

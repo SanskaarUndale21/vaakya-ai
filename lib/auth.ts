@@ -14,6 +14,18 @@ function sign(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
+/** HMAC for webhook tokens (phone-call results), same secret as sessions. */
+export function signValue(purpose: string, value: string) {
+  return sign(`${purpose}:${value}`);
+}
+
+export function verifyValue(purpose: string, value: string, sig: string | null | undefined) {
+  if (!sig) return false;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(signValue(purpose, value));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 /** Cookie value: therapistId.expiry.signature. Simple and stateless, enough for a seeded demo login. */
 export function makeSessionToken(therapistId: string) {
   const payload = `${therapistId}.${Math.floor(Date.now() / 1000) + MAX_AGE_SEC}`;

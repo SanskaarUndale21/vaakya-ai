@@ -1,12 +1,10 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { Intent } from "@/lib/intents";
 import type { LlmProvider } from "./config";
 
-/** Model id comes from the environment (see DECISIONS.md, Naming). */
-const llmModel = () => process.env.LLM_MODEL ?? "";
-const JUDGE_TIMEOUT_MS = 3000;
+const SARVAM_LLM_MODEL = process.env.SARVAM_LLM_MODEL?.trim() || "sarvam-105b";
+const JUDGE_TIMEOUT_MS = 5000;
 
 export type JudgeInput = {
   targetEnglish: string;
@@ -38,29 +36,42 @@ export class MockLLM implements LanguageModel {
 
 const JudgeSchema = z.object({
   verdict: z.enum(["correct", "partial", "incorrect"]),
-  reason: z.string().max(120),
+  reason: z.string().max(200),
 });
 const IntentSchema = z.object({
   intent: z.enum(["stop", "tired", "repeat_request", "medical_question", "emergency", "caregiver_answering", "answer"]),
 });
 
-export class AnthropicLLM implements LanguageModel {
-  readonly name = "anthropic" as const;
-  private client = new Anthropic({ timeout: JUDGE_TIMEOUT_MS, maxRetries: 0 });
+/** Pull the first {...} block out of a reply, in case the model wraps JSON in prose or code fences. */
+function firstJson(text: string): unknown {
+  const s = text.indexOf("{");
+  const e = text.lastIndexOf("}");
+  return s >= 0 && e > s ? JSON.parse(text.slice(s, e + 1)) : null;
+}
 
-  private async json<T>(prompt: string, schema: z.ZodType<T>, jsonSchema: Record<string, unknown>): Promise<T | null> {
+/** Sarvam chat completions (Indic-first model), JSON mode, reasoning off for latency. */
+export class SarvamLLM implements LanguageModel {
+  readonly name = "sarvam" as const;
+
+  private async json<T>(prompt: string, schema: z.ZodType<T>): Promise<T | null> {
     try {
-      const res = await this.client.beta.messages.create({
-        model: llmModel(),
-        max_tokens: 256,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-        output_config: { effort: "low", format: { type: "json_schema", schema: jsonSchema } },
-        messages: [{ role: "user", content: prompt }],
+      const key = process.env.SARVAM_API_KEY ?? "";
+      const res = await fetch("https://api.sarvam.ai/v1/chat/completions", {
+        method: "POST",
+        headers: { "api-subscription-key": key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: SARVAM_LLM_MODEL,
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.1,
+          max_tokens: 200,
+          reasoning_effort: null,
+          response_format: { type: "json_object" },
+        }),
+        signal: AbortSignal.timeout(JUDGE_TIMEOUT_MS),
       });
-      if (res.stop_reason === "refusal") return null;
-      const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-      const parsed = schema.safeParse(JSON.parse(text));
+      if (!res.ok) return null;
+      const body = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
+      const parsed = schema.safeParse(firstJson(body.choices?.[0]?.message?.content ?? ""));
       return parsed.success ? parsed.data : null;
     } catch {
       return null; // timeout, network, bad JSON: caller keeps the rules verdict
@@ -79,15 +90,7 @@ export class AnthropicLLM implements LanguageModel {
       '- "incorrect": unrelated or no attempt.',
       'Reply ONLY with JSON: {"verdict": "...", "reason": "<max 12 words>"}',
     ].join("\n");
-    return this.json(prompt, JudgeSchema, {
-      type: "object",
-      properties: {
-        verdict: { type: "string", enum: ["correct", "partial", "incorrect"] },
-        reason: { type: "string" },
-      },
-      required: ["verdict", "reason"],
-      additionalProperties: false,
-    });
+    return this.json(prompt, JudgeSchema);
   }
 
   async classifyIntent(text: string): Promise<Intent | null> {
@@ -98,16 +101,10 @@ export class AnthropicLLM implements LanguageModel {
       `Utterance: "${text}"`,
       'Reply ONLY with JSON: {"intent": "..."}',
     ].join("\n");
-    const out = await this.json(prompt, IntentSchema, {
-      type: "object",
-      properties: { intent: { type: "string", enum: IntentSchema.shape.intent.options } },
-      required: ["intent"],
-      additionalProperties: false,
-    });
-    return out?.intent ?? null;
+    return (await this.json(prompt, IntentSchema))?.intent ?? null;
   }
 }
 
 export function getLLM(provider: LlmProvider): LanguageModel {
-  return provider === "anthropic" ? new AnthropicLLM() : new MockLLM();
+  return provider === "sarvam" ? new SarvamLLM() : new MockLLM();
 }

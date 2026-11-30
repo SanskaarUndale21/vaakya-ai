@@ -9,7 +9,7 @@ import 'api.dart';
 
 const _locale = {'kn': 'kn-IN', 'hi': 'hi-IN', 'mr': 'mr-IN', 'en': 'en-IN'};
 
-/// Plays coach lines: server TTS (Sarvam/ElevenLabs) when configured, the
+/// Plays coach lines: server TTS (Sarvam) when configured, the
 /// phone's own text-to-speech otherwise or on any failure. Slow on purpose.
 class Voice {
   Voice(this._api);

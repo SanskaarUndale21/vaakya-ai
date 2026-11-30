@@ -53,6 +53,7 @@ export async function createSession(patient: Patient, opts: { serverEngine: bool
       patientId,
       status: "in_progress",
       language: lang,
+      channel: opts.serverEngine ? "app" : "web",
       engineState: opts.serverEngine ? JSON.stringify(createEngine(ctx, items)) : null,
     },
   });

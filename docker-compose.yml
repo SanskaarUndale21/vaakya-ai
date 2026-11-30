@@ -1,22 +1,33 @@
 # One command: docker compose up --build   then open http://localhost:3000
-# Demo login: demo@vaakya.ai / vaakya123. Starts with no keys and no .env (demo mode).
+# Demo login: demo@vaakya.ai / vaakya123. Starts with no keys and no .env (demo mode, local SQLite).
 services:
   web:
     build: .
     ports:
       - "3000:3000"
     environment:
-      # All optional. Any API key set here (or in a .env next to this file) is detected and used;
-      # without keys the app runs in demo mode. See .env.example.
+      # All optional. Any key set here (or in a .env next to this file) is detected and used;
+      # without keys the app runs in demo mode with local storage. See .env.example.
       VAAKYA_MODE: ${VAAKYA_MODE:-}
       STT_PROVIDER: ${STT_PROVIDER:-}
       TTS_PROVIDER: ${TTS_PROVIDER:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      LLM_MODEL: ${LLM_MODEL:-}
+      SARVAM_LLM_MODEL: ${SARVAM_LLM_MODEL:-}
+      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-}
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      SARVAM_AGENT_API_KEY: ${SARVAM_AGENT_API_KEY:-}
+      SARVAM_ORG_ID: ${SARVAM_ORG_ID:-}
+      SARVAM_WORKSPACE_ID: ${SARVAM_WORKSPACE_ID:-}
+      SARVAM_AGENT_APP_ID: ${SARVAM_AGENT_APP_ID:-}
+      SARVAM_AGENT_APP_VERSION: ${SARVAM_AGENT_APP_VERSION:-}
+      SARVAM_CONNECTION_ID: ${SARVAM_CONNECTION_ID:-}
+      SARVAM_AGENT_PHONE_NUMBER: ${SARVAM_AGENT_PHONE_NUMBER:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_BUCKET: ${SUPABASE_BUCKET:-}
       SESSION_SECRET: ${SESSION_SECRET:-vaakya-docker-demo-secret}
     volumes:
       - vaakya-data:/app/data

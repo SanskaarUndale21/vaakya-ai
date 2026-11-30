@@ -1,15 +1,14 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { ApiError } from "@/lib/api";
-import { AUDIO_DIR, providerConfig } from "@/lib/adapters/config";
+import { providerConfig } from "@/lib/adapters/config";
 import { getLLM } from "@/lib/adapters/llm";
 import { getSTT } from "@/lib/adapters/stt";
 import type { Patient } from "@/lib/generated/prisma/client";
 import { detectIntent, type Intent } from "@/lib/intents";
 import { acceptedSummary } from "@/lib/matching/score";
 import { scoreForItem } from "@/lib/session/scoring";
+import { saveAudio } from "@/lib/server/storage";
 import { parseLangs, type CatalogItem, type CompletionContent, type Lang, type MatchResult, type NamingContent } from "@/lib/types";
 
 export const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
@@ -32,6 +31,12 @@ function extFor(mime: string, filename?: string): string {
   if (fromName && AUDIO_EXT[fromName]) return AUDIO_EXT[fromName];
   const hit = Object.keys(AUDIO_EXT).find((k) => mime.includes(k));
   return hit ? AUDIO_EXT[hit] : "webm";
+}
+
+/** Words we expect for this item, used as STT vocabulary hints. */
+function expectedWords(item: CatalogItem): string[] {
+  const c = item.content as Partial<NamingContent>;
+  return c.accepted ? Object.values(c.accepted).flat().filter((w): w is string => typeof w === "string") : [];
 }
 
 /**
@@ -63,14 +68,17 @@ export async function runTurn(opts: {
     if (patient.recordingConsent) {
       // Random file name: never patient names in paths or URLs (PRIVACY.md).
       const name = `${randomBytes(16).toString("hex")}.${ext}`;
-      await mkdir(AUDIO_DIR, { recursive: true });
-      await writeFile(path.join(AUDIO_DIR, name), buf);
-      audioPath = name;
+      try {
+        await saveAudio(name, buf, AUDIO_MIME[ext] ?? opts.audio.type);
+        audioPath = name;
+      } catch (e) {
+        console.warn("Saving recording failed:", e instanceof Error ? e.message : "unknown");
+      }
     }
     const stt = getSTT(cfg.stt);
     if (stt && opts.transcript === undefined) {
       try {
-        const r = await stt.transcribe(buf, AUDIO_MIME[ext] ?? opts.audio.type, lang, known);
+        const r = await stt.transcribe(buf, AUDIO_MIME[ext] ?? opts.audio.type, lang, known, item ? expectedWords(item) : []);
         transcript = r.transcript;
         confidence = r.confidence;
         language = r.language;

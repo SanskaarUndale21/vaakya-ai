@@ -1,8 +1,6 @@
-import { unlink } from "node:fs/promises";
-import path from "node:path";
 import { handle, ok, parse, readJson, requirePatient } from "@/lib/api";
-import { AUDIO_DIR } from "@/lib/adapters/config";
 import { prisma } from "@/lib/db";
+import { deleteAudio } from "@/lib/server/storage";
 import { PatientInput } from "@/lib/validation";
 
 export const GET = handle(async (_req: Request, ctx: RouteContext<"/api/patients/[id]">) => {
@@ -30,7 +28,7 @@ export const DELETE = handle(async (_req: Request, ctx: RouteContext<"/api/patie
   });
   for (const t of turns) {
     if (!t.audioPath) continue;
-    await unlink(path.join(AUDIO_DIR, path.basename(t.audioPath))).catch(() => undefined);
+    await deleteAudio(t.audioPath);
   }
   await prisma.patient.delete({ where: { id: patient.id } });
   return ok({ ok: true, deletedRecordings: turns.length });
