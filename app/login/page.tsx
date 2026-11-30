@@ -8,7 +8,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
   if (await currentTherapist()) redirect("/dashboard");
   const sp = await props.searchParams;
   const next = typeof sp.next === "string" && sp.next.startsWith("/") ? sp.next : "/dashboard";
-  const mock = process.env.VAAKYA_MODE !== "live";
+  const mock = process.env.HIDE_DEMO_LOGIN !== "1";
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm">

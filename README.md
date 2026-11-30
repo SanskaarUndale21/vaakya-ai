@@ -30,21 +30,22 @@ No `.env` is needed for mock mode. Copy `.env.example` to `.env` to change setti
 
 ## Live mode
 
+Just add keys. Each key that is set is detected and used; each one that is not set falls back, so the app always starts.
+
 ```bash
 cp .env.example .env
-# set VAAKYA_MODE=live and the providers you have keys for, e.g.
-# STT_PROVIDER=sarvam  TTS_PROVIDER=sarvam  LLM_PROVIDER=anthropic
+# fill in whichever keys you have, e.g.
 # SARVAM_API_KEY=...   ANTHROPIC_API_KEY=...  LLM_MODEL=<model id>
-pnpm dev
+pnpm dev                     # or: docker compose up --build (reads .env too)
 ```
 
-| Setting | Options |
-|---|---|
-| `STT_PROVIDER` | `mock` (demo buttons), `sarvam`, `whisper`, `browser` (Web Speech API, lower quality) |
-| `TTS_PROVIDER` | `browser`, `sarvam`, `elevenlabs` |
-| `LLM_PROVIDER` | `mock` (rules only), `anthropic` |
+| Service | Key set | Key not set |
+|---|---|---|
+| Speech to text | `SARVAM_API_KEY` (Saaras), else `OPENAI_API_KEY` (Whisper): live microphone | demo answer buttons |
+| Voice | `SARVAM_API_KEY` (Bulbul), else `ELEVENLABS_API_KEY` | browser voice |
+| Answer judge | `ANTHROPIC_API_KEY` + `LLM_MODEL` | rules-only scoring |
 
-Keys are used only in server route handlers. A provider without its key falls back to mock/browser and the call screen shows a notice. The microphone needs `localhost` or HTTPS.
+The header chip ("Demo mode: no API keys" / "Live: 2 of 3 APIs") shows which services are live and which key is missing; the call screen shows the same notice. Optional overrides: `STT_PROVIDER`, `TTS_PROVIDER`, `LLM_PROVIDER`, and `VAAKYA_MODE=mock` to keep demo buttons even with keys. Keys are used only in server route handlers. The microphone needs `localhost` or HTTPS.
 
 ## Scripts
 

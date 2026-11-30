@@ -1,16 +1,17 @@
 # One command: docker compose up --build   then open http://localhost:3000
-# Demo login: demo@vaakya.ai / vaakya123. Runs in mock mode with no keys.
+# Demo login: demo@vaakya.ai / vaakya123. Starts with no keys and no .env (demo mode).
 services:
   web:
     build: .
     ports:
       - "3000:3000"
     environment:
-      # All optional. Leave empty for mock mode; see .env.example for live providers.
-      VAAKYA_MODE: ${VAAKYA_MODE:-mock}
-      STT_PROVIDER: ${STT_PROVIDER:-mock}
-      TTS_PROVIDER: ${TTS_PROVIDER:-browser}
-      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      # All optional. Any API key set here (or in a .env next to this file) is detected and used;
+      # without keys the app runs in demo mode. See .env.example.
+      VAAKYA_MODE: ${VAAKYA_MODE:-}
+      STT_PROVIDER: ${STT_PROVIDER:-}
+      TTS_PROVIDER: ${TTS_PROVIDER:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}

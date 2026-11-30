@@ -10,7 +10,8 @@ Choices made where the spec was ambiguous or where the stack had to bend.
 - **shadcn/ui on the Radix base, "nova" preset**, recoloured to deep teal on warm off-white. Zod 4, Vitest 5, Recharts 3.
 
 ## Naming
-- The LLM adapter is `AnthropicLLM`, selected with `LLM_PROVIDER=anthropic` (the spec used the product name). Project rule: that product name must not appear in code, commits or docs, so the model id is read from the `LLM_MODEL` env var (set it to the Sonnet 5.5 model id from section 3 of the spec). Without it the LLM provider falls back to mock with a notice.
+- Providers are auto-detected from the keys present (no key, no call; that service falls back), matching the hackathon rule that the app must start with no keys. `*_PROVIDER` vars only override.
+- The LLM adapter is `AnthropicLLM`, selected automatically when its key is set (or with `LLM_PROVIDER=anthropic`) (the spec used the product name). Project rule: that product name must not appear in code, commits or docs, so the model id is read from the `LLM_MODEL` env var (set it to the Sonnet 5.5 model id from section 3 of the spec). Without it the LLM provider falls back to mock with a notice.
 - The LLM judge uses structured JSON output, low effort, a 3 s timeout, no retries, and server-side refusal fallbacks. Any failure keeps the rules verdict.
 
 ## Data model additions
